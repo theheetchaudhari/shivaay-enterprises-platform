@@ -217,6 +217,31 @@ function InventoryTableRow({
   );
 }
 
+function getStockBarProps(item) {
+  const qty = Number(item.quantity) || 0;
+  const threshold = Number(item.low_stock_threshold) || 0;
+  const key = item.stockStatus?.key;
+
+  const barColor =
+    key === 'out_of_stock'
+      ? 'bg-[#DC2626]'
+      : key === 'low_stock'
+      ? 'bg-[#F59E0B]'
+      : 'bg-[#16A34A]';
+
+  let percent;
+  if (qty <= 0) {
+    percent = 0;
+  } else if (threshold <= 0) {
+    percent = 100;
+  } else {
+    // Scale so 2x threshold fills 100% of the visual meter, with a small minimum visibility when > 0
+    percent = Math.min(100, Math.max(8, Math.round((qty / (threshold * 2)) * 100)));
+  }
+
+  return { barColor, percent };
+}
+
 function InventoryMobileCard({
   item,
   index,
@@ -225,6 +250,8 @@ function InventoryMobileCard({
   onEditThreshold,
   onViewDetail,
 }) {
+  const { barColor, percent } = getStockBarProps(item);
+
   return (
     <motion.div
       id={`inventory-card-${item.id}`}
@@ -232,121 +259,110 @@ function InventoryMobileCard({
       custom={index}
       initial="hidden"
       animate="visible"
-      className="bg-white border border-[#E5E7EB] rounded-[16px] p-4 shadow-sm space-y-3.5"
+      className="bg-white border border-[#E5E7EB] rounded-[14px] p-3.5 shadow-sm flex flex-col gap-2.5"
     >
       {/* Top: Thumb + Name + SKU + Status Badge */}
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <ProductThumb src={item.image_url} name={item.name} />
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <button
               type="button"
               onClick={() => onViewDetail(item)}
-              className="text-left text-[15px] font-bold text-[#0F172A] hover:text-[#DC2626] leading-snug line-clamp-2"
+              className="text-left text-[14px] font-bold text-[#0F172A] hover:text-[#DC2626] leading-snug line-clamp-1 w-full"
             >
               {item.name}
             </button>
-            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-              <span className="inline-block font-mono text-[11px] font-semibold text-[#475569] bg-[#F1F5F9] px-2 py-0.5 rounded-[6px]">
+            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span className="inline-block font-mono text-[10px] font-semibold text-[#475569] bg-[#F1F5F9] px-1.5 py-0.5 rounded-[5px]">
                 {item.sku}
               </span>
               <span className="text-[11px] font-medium text-[#64748B]">
-                Unit: {item.stock_unit}
+                {item.stock_unit}
               </span>
             </div>
           </div>
         </div>
-        <StockStatusBadge status={item.stockStatus} />
+        <div className="shrink-0">
+          <StockStatusBadge status={item.stockStatus} />
+        </div>
       </div>
 
-      {/* Stock & Threshold Row */}
-      <div className="pt-3 border-t border-[#F1F5F9] grid grid-cols-2 gap-3">
-        <div className="bg-[#F8FAFC] rounded-[12px] p-2.5 border border-[#F1F5F9]">
-          <p className="text-[11px] text-[#64748B] uppercase tracking-wide font-semibold">
-            Current Stock
-          </p>
-          <p className="text-[16px] font-bold text-[#0F172A] tabular-nums mt-0.5">
-            {item.quantity.toLocaleString('en-IN')}{' '}
-            <span className="text-[12px] font-medium text-[#64748B]">{item.stock_unit}</span>
-          </p>
+      {/* Stock Level Visualization + Threshold */}
+      <div className="space-y-1.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="flex items-baseline gap-1">
+            <span className="text-[18px] font-bold text-[#0F172A] tabular-nums leading-none">
+              {item.quantity.toLocaleString('en-IN')}
+            </span>
+            <span className="text-[11px] font-medium text-[#64748B]">{item.stock_unit} in stock</span>
+          </div>
+          <button
+            id={`mobile-threshold-btn-${item.id}`}
+            type="button"
+            onClick={() => onEditThreshold(item)}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#475569] hover:text-[#0F172A] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E5E7EB] px-2 py-0.5 rounded-[6px] transition-colors shrink-0"
+            aria-label={`Configure low-stock threshold for ${item.name}`}
+          >
+            <span>Min: {item.low_stock_threshold.toLocaleString('en-IN')}</span>
+            <BellRing size={10} className="text-[#64748B]" />
+          </button>
         </div>
-        <button
-          id={`mobile-threshold-btn-${item.id}`}
-          type="button"
-          onClick={() => onEditThreshold(item)}
-          className="bg-[#F8FAFC] hover:bg-[#F1F5F9] rounded-[12px] p-2.5 border border-[#F1F5F9] text-left transition-colors"
-          aria-label={`Configure low-stock threshold for ${item.name}`}
-        >
-          <p className="text-[11px] text-[#64748B] uppercase tracking-wide font-semibold flex items-center justify-between">
-            Threshold
-            <BellRing size={12} className="text-[#64748B]" />
-          </p>
-          <p className="text-[15px] font-bold text-[#0F172A] tabular-nums mt-0.5">
-            {item.low_stock_threshold.toLocaleString('en-IN')}{' '}
-            <span className="text-[12px] font-medium text-[#64748B]">{item.stock_unit}</span>
-          </p>
-        </button>
+        <div className="h-1.5 w-full rounded-full bg-[#F1F5F9] overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+            style={{ width: `${percent}%` }}
+          />
+        </div>
       </div>
 
-      {/* Pricing & Valuation Grid */}
-      <div className="pt-3 border-t border-[#F1F5F9] grid grid-cols-2 gap-x-3 gap-y-2.5">
-        <div>
-          <p className="text-[11px] text-[#64748B] font-medium">
-            Purchase / {item.stock_unit}
-          </p>
-          <div className="mt-0.5">
-            <PriceDisplay value={item.purchase_price} />
-          </div>
+      {/* Compact 2x2 Pricing & Valuation Strip */}
+      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 bg-[#F8FAFC] rounded-[10px] px-2.5 py-2 border border-[#F1F5F9]">
+        <div className="flex items-center justify-between gap-1 min-w-0">
+          <span className="text-[11px] text-[#64748B] font-medium shrink-0">Buy</span>
+          <PriceDisplay value={item.purchase_price} />
         </div>
-        <div>
-          <p className="text-[11px] text-[#64748B] font-medium">
-            Selling / {item.stock_unit}
-          </p>
-          <div className="mt-0.5">
-            <PriceDisplay value={item.price} />
-          </div>
+        <div className="flex items-center justify-between gap-1 min-w-0">
+          <span className="text-[11px] text-[#64748B] font-medium shrink-0">Sell</span>
+          <PriceDisplay value={item.price} />
         </div>
-        <div>
-          <p className="text-[11px] text-[#64748B] font-medium">Stock Purchase Value</p>
-          <div className="mt-0.5">
-            <ValueDisplay value={item.stockPurchaseValue} />
-          </div>
+        <div className="flex items-center justify-between gap-1 min-w-0">
+          <span className="text-[11px] text-[#64748B] font-medium shrink-0">Cost Val</span>
+          <ValueDisplay value={item.stockPurchaseValue} />
         </div>
-        <div>
-          <p className="text-[11px] text-[#64748B] font-medium">Potential Sales Value</p>
-          <div className="mt-0.5">
-            <ValueDisplay value={item.potentialSalesValue} />
-          </div>
+        <div className="flex items-center justify-between gap-1 min-w-0">
+          <span className="text-[11px] text-[#64748B] font-medium shrink-0">Sale Val</span>
+          <ValueDisplay value={item.potentialSalesValue} />
         </div>
       </div>
 
       {/* Touch-Friendly Actions */}
-      <div className="pt-3 border-t border-[#F1F5F9] grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         <button
           id={`mobile-stock-in-btn-${item.id}`}
           type="button"
           onClick={() => onStockIn(item)}
-          className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-[12px] text-[13px] font-semibold bg-[#0F172A] text-white hover:bg-[#1e293b] active:scale-[0.98] transition-all"
+          className="min-h-[38px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-[10px] text-[12px] font-semibold bg-[#0F172A] text-white hover:bg-[#1e293b] active:scale-[0.98] transition-all"
         >
-          <Plus size={15} />
+          <Plus size={14} />
           Add
         </button>
         <button
           id={`mobile-stock-adjust-btn-${item.id}`}
           type="button"
           onClick={() => onAdjust(item)}
-          className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-[12px] text-[13px] font-semibold bg-white text-[#374151] border border-[#E5E7EB] hover:bg-[#F1F5F9] active:scale-[0.98] transition-all"
+          className="min-h-[38px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-[10px] text-[12px] font-semibold bg-white text-[#374151] border border-[#E5E7EB] hover:bg-[#F1F5F9] active:scale-[0.98] transition-all"
         >
-          <SlidersHorizontal size={14} />
+          <SlidersHorizontal size={13} />
           Adjust
         </button>
         <button
           id={`mobile-stock-detail-btn-${item.id}`}
           type="button"
           onClick={() => onViewDetail(item)}
-          className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-[12px] text-[13px] font-semibold bg-[#F8FAFC] text-[#0F172A] border border-[#E5E7EB] hover:bg-[#F1F5F9] active:scale-[0.98] transition-all"
+          className="min-h-[38px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-[10px] text-[12px] font-semibold bg-[#F8FAFC] text-[#0F172A] border border-[#E5E7EB] hover:bg-[#F1F5F9] active:scale-[0.98] transition-all"
         >
-          <Eye size={14} />
+          <Eye size={13} />
           Details
         </button>
       </div>
@@ -495,7 +511,7 @@ const InventoryTable = ({
       </div>
 
       {/* Mobile & Tablet Cards (< lg) */}
-      <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
         {items.map((item, i) => (
           <InventoryMobileCard
             key={item.id}

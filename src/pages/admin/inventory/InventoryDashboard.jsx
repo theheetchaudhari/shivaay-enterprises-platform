@@ -58,23 +58,32 @@ function SummaryCard({
       custom={index}
       initial="hidden"
       animate="visible"
-      className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow duration-200 flex items-start justify-between gap-3"
+      className="bg-white rounded-[14px] sm:rounded-[16px] border border-[#E5E7EB] p-3 sm:p-5 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3"
     >
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 flex-wrap mb-1">
-          <p className="text-[13px] font-medium text-[#6B7280]">{label}</p>
-          {badge && (
-            <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569]">
-              {badge}
-            </span>
-          )}
+      <div className="min-w-0 flex-1 flex flex-col justify-between">
+        <div className="flex items-start justify-between gap-1.5 mb-1">
+          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+            <p className="text-[11px] sm:text-[13px] font-semibold sm:font-medium text-[#6B7280] leading-tight">
+              {label}
+            </p>
+            {badge && (
+              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide px-1.5 sm:px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569]">
+                {badge}
+              </span>
+            )}
+          </div>
+          <div className={`sm:hidden w-7 h-7 rounded-[8px] ${iconBg} flex items-center justify-center shrink-0`}>
+            <Icon size={14} className={iconColor} />
+          </div>
         </div>
-        <p className={`text-[22px] sm:text-[26px] font-bold leading-tight tabular-nums break-words ${valueColor}`}>
+        <p className={`text-[18px] sm:text-[26px] font-bold leading-tight tabular-nums break-words ${valueColor}`}>
           {value}
         </p>
-        <p className="text-[12px] text-[#64748B] mt-1.5 leading-snug">{note}</p>
+        <p className="text-[11px] sm:text-[12px] text-[#64748B] mt-1 sm:mt-1.5 leading-snug line-clamp-2">
+          {note}
+        </p>
       </div>
-      <div className={`w-11 h-11 rounded-[12px] ${iconBg} flex items-center justify-center shrink-0`}>
+      <div className={`hidden sm:flex w-11 h-11 rounded-[12px] ${iconBg} items-center justify-center shrink-0`}>
         <Icon size={21} className={iconColor} />
       </div>
     </motion.div>
@@ -265,18 +274,18 @@ const InventoryDashboard = () => {
         initial="hidden"
         animate="visible"
         custom={0}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6"
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-4 sm:mb-6"
       >
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-widest text-[#6B7280] mb-1">
+          <p className="text-[11px] sm:text-[13px] font-semibold uppercase tracking-widest text-[#6B7280] mb-0.5 sm:mb-1">
             Warehouse &amp; Valuation
           </p>
-          <h2 className="text-[22px] sm:text-[26px] font-heading font-bold text-[#0F172A] leading-tight">
+          <h2 className="text-[20px] sm:text-[26px] font-heading font-bold text-[#0F172A] leading-tight">
             Inventory Management
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
           <button
             id="inventory-add-stock-global-btn"
             type="button"
@@ -287,9 +296,9 @@ const InventoryDashboard = () => {
                 : undefined
             }
             onClick={() => setStockInTarget({ product: items[0] || null })}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#0F172A] text-white px-4 py-2.5 rounded-[12px] text-[14px] font-semibold hover:bg-[#1e293b] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="min-h-[40px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-[#0F172A] text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-[12px] text-[13px] sm:text-[14px] font-semibold hover:bg-[#1e293b] active:scale-[0.98] transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Plus size={16} />
+            <Plus size={15} />
             Add Stock
           </button>
           <button
@@ -302,9 +311,9 @@ const InventoryDashboard = () => {
                 : undefined
             }
             onClick={() => setAdjustTarget({ product: items[0] || null })}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-white text-[#0F172A] border border-[#E5E7EB] px-4 py-2.5 rounded-[12px] text-[14px] font-semibold hover:bg-[#F8FAFC] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="min-h-[40px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-[#0F172A] border border-[#E5E7EB] px-3 sm:px-4 py-2 sm:py-2.5 rounded-[12px] text-[13px] sm:text-[14px] font-semibold hover:bg-[#F8FAFC] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <SlidersHorizontal size={15} />
+            <SlidersHorizontal size={14} />
             Adjust Stock
           </button>
         </div>
@@ -336,8 +345,8 @@ const InventoryDashboard = () => {
         )}
       </AnimatePresence>
 
-      {/* Summary KPIs (4 cards) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
+      {/* Summary KPIs (2x2 on mobile, 4-col on xl) */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4 mb-3 sm:mb-4">
         <SummaryCard
           id="inv-kpi-total-products"
           label="Total Products"
@@ -392,16 +401,16 @@ const InventoryDashboard = () => {
       {!loading && items.length > 0 && (
         <div
           id="inventory-valuation-note"
-          className={`mb-6 flex items-start gap-2.5 rounded-[14px] border px-4 py-3 text-[12px] leading-relaxed ${
+          className={`mb-4 sm:mb-6 flex items-start gap-2 sm:gap-2.5 rounded-[12px] sm:rounded-[14px] border px-3 sm:px-4 py-2 sm:py-3 text-[11px] sm:text-[12px] leading-snug sm:leading-relaxed ${
             metrics.incompletePricingCount > 0
               ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
               : 'bg-[#F8FAFC] border-[#E5E7EB] text-[#475569]'
           }`}
         >
           {metrics.incompletePricingCount > 0 ? (
-            <AlertTriangle size={16} className="text-[#D97706] shrink-0 mt-0.5" />
+            <AlertTriangle size={15} className="text-[#D97706] shrink-0 mt-0.5" />
           ) : (
-            <Info size={16} className="text-[#64748B] shrink-0 mt-0.5" />
+            <Info size={15} className="text-[#64748B] shrink-0 mt-0.5" />
           )}
           <div>
             <span className="font-semibold">Valuation method:</span> Calculated from current product
@@ -418,63 +427,63 @@ const InventoryDashboard = () => {
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 mb-5 border-b border-[#E5E7EB]">
+      {/* Tabs (segmented pill bar on mobile, underline tabs on sm+) */}
+      <div className="grid grid-cols-2 gap-1 bg-[#E2E8F0]/70 p-1 rounded-[12px] mb-3.5 sm:flex sm:items-center sm:gap-2 sm:bg-transparent sm:p-0 sm:rounded-none sm:mb-5 sm:border-b sm:border-[#E5E7EB]">
         <button
           id="inv-tab-overview"
           type="button"
           onClick={() => setActiveTab('overview')}
-          className={`min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-[14px] font-semibold border-b-2 transition-colors ${
+          className={`min-h-[38px] sm:min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 text-[13px] sm:text-[14px] font-semibold rounded-[9px] sm:rounded-none sm:border-b-2 transition-all ${
             activeTab === 'overview'
-              ? 'border-[#DC2626] text-[#0F172A]'
-              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+              ? 'bg-white text-[#0F172A] shadow-2xs sm:bg-transparent sm:shadow-none sm:border-[#DC2626]'
+              : 'text-[#64748B] hover:text-[#0F172A] sm:border-transparent'
           }`}
         >
-          <Boxes size={16} />
+          <Boxes size={15} />
           Stock Balances
         </button>
         <button
           id="inv-tab-history"
           type="button"
           onClick={() => setActiveTab('history')}
-          className={`min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-[14px] font-semibold border-b-2 transition-colors ${
+          className={`min-h-[38px] sm:min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 text-[13px] sm:text-[14px] font-semibold rounded-[9px] sm:rounded-none sm:border-b-2 transition-all ${
             activeTab === 'history'
-              ? 'border-[#DC2626] text-[#0F172A]'
-              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+              ? 'bg-white text-[#0F172A] shadow-2xs sm:bg-transparent sm:shadow-none sm:border-[#DC2626]'
+              : 'text-[#64748B] hover:text-[#0F172A] sm:border-transparent'
           }`}
         >
-          <History size={16} />
+          <History size={15} />
           Movement History
         </button>
       </div>
 
       {activeTab === 'overview' ? (
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {/* Search, Status Pills & Dropdown Filter */}
-          <div className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 shadow-sm space-y-3">
-            <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-              <div className="relative flex-1">
+          <div className="bg-white rounded-[14px] sm:rounded-[16px] border border-[#E5E7EB] p-3 sm:p-4 shadow-sm space-y-2.5 sm:space-y-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="relative flex-1 min-w-0">
                 <Search
-                  size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none"
+                  size={15}
+                  className="absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none"
                 />
                 <input
                   id="inventory-search-input"
                   type="text"
-                  placeholder="Search by product name or SKU (e.g. SHV-0001)…"
+                  placeholder="Search name or SKU…"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-11 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[12px] pl-10 pr-4 text-[14px] text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10"
+                  className="w-full h-10 sm:h-11 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[11px] sm:rounded-[12px] pl-9 sm:pl-10 pr-3 sm:pr-4 text-[13px] sm:text-[14px] text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10"
                 />
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="hidden sm:block">
                 <CustomSelect
                   id="inventory-status-filter"
                   value={statusFilter}
                   onChange={(val) => setStatusFilter(val)}
                   ariaLabel="Filter by stock status"
-                  className="flex-1 sm:w-[190px]"
+                  className="w-[190px]"
                   options={[
                     { value: 'all', label: 'All Statuses' },
                     { value: 'in_stock', label: 'In Stock' },
@@ -482,22 +491,23 @@ const InventoryDashboard = () => {
                     { value: 'out_of_stock', label: 'Out of Stock' },
                   ]}
                 />
-
-                <button
-                  id="inventory-refresh-btn"
-                  type="button"
-                  onClick={loadInventory}
-                  disabled={loading}
-                  className="h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] text-[13px] font-semibold text-[#374151] hover:bg-[#F1F5F9] transition-colors disabled:opacity-50 shrink-0"
-                >
-                  <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-                  <span className="hidden sm:inline">Refresh</span>
-                </button>
               </div>
+
+              <button
+                id="inventory-refresh-btn"
+                type="button"
+                onClick={loadInventory}
+                disabled={loading}
+                aria-label="Refresh inventory"
+                className="h-10 sm:h-11 w-10 sm:w-auto inline-flex items-center justify-center gap-1.5 sm:px-4 rounded-[11px] sm:rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] text-[13px] font-semibold text-[#374151] hover:bg-[#F1F5F9] transition-colors disabled:opacity-50 shrink-0"
+              >
+                <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
             </div>
 
-            {/* Compact Status Filter Chips */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            {/* Compact Status Filter Chips (single scrollable row on mobile) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto sm:flex-wrap pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {statusChips.map((chip) => {
                 const isActive = statusFilter === chip.key;
                 return (
@@ -506,13 +516,13 @@ const InventoryDashboard = () => {
                     id={`inventory-status-chip-${chip.key}`}
                     type="button"
                     onClick={() => setStatusFilter(chip.key)}
-                    className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[12px] font-semibold transition-colors ${
+                    className={`shrink-0 min-h-[32px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border text-[11px] sm:text-[12px] font-semibold transition-colors whitespace-nowrap ${
                       isActive ? chip.activeClass : chip.idleClass
                     }`}
                   >
                     <span>{chip.label}</span>
                     <span
-                      className={`px-1.5 py-0.2 rounded-full text-[11px] tabular-nums ${
+                      className={`px-1.5 py-0.2 rounded-full text-[10px] sm:text-[11px] tabular-nums ${
                         isActive ? 'bg-white/20 text-white' : 'bg-black/5'
                       }`}
                     >
