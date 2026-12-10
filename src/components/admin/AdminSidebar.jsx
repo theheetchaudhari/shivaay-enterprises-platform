@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
   Package,
+  Boxes,
   Users,
   LogOut,
   X,
@@ -23,6 +24,12 @@ const navItems = [
     to: '/admin/products',
     icon: Package,
     id: 'sidebar-nav-products',
+  },
+  {
+    label: 'Inventory',
+    to: '/admin/inventory',
+    icon: Boxes,
+    id: 'sidebar-nav-inventory',
   },
   {
     label: 'Customers',

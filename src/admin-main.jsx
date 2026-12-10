@@ -7,6 +7,7 @@ import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminProducts from './pages/admin/AdminProducts'
 import AdminCustomers from './pages/admin/AdminCustomers'
 import AdminCustomerDetail from './pages/admin/AdminCustomerDetail'
+import InventoryDashboard from './pages/admin/inventory/InventoryDashboard'
 import AdminProtectedRoute from './components/auth/AdminProtectedRoute'
 
 createRoot(document.getElementById('root')).render(
@@ -31,6 +32,14 @@ createRoot(document.getElementById('root')).render(
           element={
             <AdminProtectedRoute>
               <AdminProducts />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/inventory"
+          element={
+            <AdminProtectedRoute>
+              <InventoryDashboard />
             </AdminProtectedRoute>
           }
         />
