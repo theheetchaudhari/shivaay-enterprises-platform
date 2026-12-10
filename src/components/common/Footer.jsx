@@ -6,7 +6,7 @@ import { Phone, Mail, MapPin } from 'lucide-react';
 // --- Editable Footer Data ---
 
 const GOOGLE_MAPS_EMBED_URL =
-  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4196.517149492455!2d73.03427529999999!3d21.6337032!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be023d67e697f5b%3A0x68d57c0a70000000!2sSHIVAAY%20ENTERPRISES!5e1!3m2!1sen!2sin!4v1786277787051!5m2!1sen!2sin';
+  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4196.517149492455!2d73.03427529999999!3d21.6337032!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be023d67e697f5b%3A0x68d57c0a70000000!2sSHIVAAY%20ENTERPRISES!5e0!3m2!1sen!2sin!4v1786277787051!5m2!1sen!2sin';
 
 const footerData = {
   brand: {
@@ -15,10 +15,17 @@ const footerData = {
     values: ['Purity', 'Quality', 'Trust'],
   },
   company: [
+    { label: 'Home', path: '/' },
     { label: 'About Us', path: '/about' },
     { label: 'Our Services', path: '/services' },
     { label: 'Our Products', path: '/products' },
     { label: 'Contact Us', path: '/contact' },
+  ],
+  legal: [
+    { label: 'Privacy Policy', path: '/privacy-policy' },
+    { label: 'Terms & Conditions', path: '/terms-conditions' },
+    { label: 'Contact & Grievance', path: '/contact-grievance' },
+    { label: 'Accessibility Statement', path: '/accessibility-statement' },
   ],
   services: [
     'Wholesale Supply',
@@ -51,6 +58,24 @@ const FooterHeading = ({ children }) => (
     {children}
     <span className="absolute bottom-0 left-0 w-8 h-[2px] bg-[#DC2626] rounded-full" />
   </h3>
+);
+
+// --- Footer NavLink with Active Highlight ---
+
+const FooterNavLink = ({ to, end = false, children }) => (
+  <NavLink
+    to={to}
+    end={end}
+    className={({ isActive }) =>
+      `text-[15px] leading-[1.5] transition-colors duration-200 ${
+        isActive
+          ? 'text-[#DC2626] font-semibold'
+          : 'text-[#94A3B8] hover:text-[#DC2626]'
+      }`
+    }
+  >
+    {children}
+  </NavLink>
 );
 
 // --- Brand Column ---
@@ -92,27 +117,25 @@ const CompanyColumn = () => (
     <ul className="flex flex-col gap-[10px]">
       {footerData.company.map(({ label, path }) => (
         <li key={label}>
-          <NavLink
-            to={path}
-            className="text-[#94A3B8] text-[15px] hover:text-[#DC2626] transition-colors duration-200 leading-[1.5]"
-          >
+          <FooterNavLink to={path} end={path === '/'}>
             {label}
-          </NavLink>
+          </FooterNavLink>
         </li>
       ))}
     </ul>
   </motion.div>
 );
 
-// --- Services Column ---
-
-const ServicesColumn = () => (
+// --- Legal Column ---
+const LegalColumn = () => (
   <motion.div {...fadeUp(0.14)}>
-    <FooterHeading>Services</FooterHeading>
+    <FooterHeading>Legal</FooterHeading>
     <ul className="flex flex-col gap-[10px]">
-      {footerData.services.map((service) => (
-        <li key={service} className="text-[#94A3B8] text-[15px] leading-[1.5]">
-          {service}
+      {footerData.legal.map(({ label, path }) => (
+        <li key={label}>
+          <FooterNavLink to={path} end={path === '/'}>
+            {label}
+          </FooterNavLink>
         </li>
       ))}
     </ul>
@@ -200,7 +223,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.8fr] gap-10 md:gap-12 lg:gap-8">
           <BrandColumn />
           <CompanyColumn />
-          <ServicesColumn />
+          <LegalColumn />
           <ContactColumn />
         </div>
         <BottomBar />

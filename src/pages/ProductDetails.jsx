@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import Skeleton, { SkeletonTheme } from 'react-loading-skeleton';
+import 'react-loading-skeleton/dist/skeleton.css';
 import {
-  Loader2,
   AlertCircle,
   ImageOff,
   Package,
@@ -11,12 +12,12 @@ import {
   Truck,
   ShieldCheck,
   CheckCircle2,
-  PhoneCall,
   MessageSquare,
   Sparkles,
   ChevronRight,
   FileText,
-  Check
+  Minus,
+  Plus
 } from 'lucide-react';
 import { publicSupabase } from '../lib/supabase';
 import { useCart } from '../context/CartContext';
@@ -28,25 +29,122 @@ const fadeUp = (delay = 0) => ({
   transition: { duration: 0.35, delay, ease: [0.16, 1, 0.3, 1] },
 });
 
-// ─── Loading State ────────────────────────────────────────────────────────────
-function LoadingState() {
+// ─── Skeleton Screen Component ───────────────────────────────────────────────
+function ProductDetailsSkeleton() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 py-16 text-center">
-      <div className="w-16 h-16 rounded-[20px] bg-[#F1F5F9] flex items-center justify-center mb-4 border border-[#E5E7EB]">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-        >
-          <Loader2 size={30} className="text-[#DC2626]" />
-        </motion.div>
-      </div>
-      <p className="text-[16px] text-[#0F172A] font-semibold">
-        Fetching product information…
-      </p>
-      <p className="mt-1 text-[14px] text-[#6B7280]">
-        Please wait a moment while we retrieve the latest details.
-      </p>
-    </div>
+    <SkeletonTheme baseColor="#E2E8F0" highlightColor="#F8FAFC">
+      <section className="w-full bg-[#F8FAFC] min-h-[calc(100vh-72px)] py-4 sm:py-6 lg:py-10 pb-28 md:pb-12">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-5 lg:px-6">
+
+          {/* Breadcrumb Skeleton */}
+          <div className="mb-4 sm:mb-6 flex items-center gap-2">
+            <Skeleton width={48} height={16} borderRadius={6} />
+            <ChevronRight size={14} className="text-[#CBD5E1] shrink-0" />
+            <Skeleton width={64} height={16} borderRadius={6} />
+            <ChevronRight size={14} className="text-[#CBD5E1] shrink-0" />
+            <Skeleton width={130} height={16} borderRadius={6} />
+          </div>
+
+          {/* Back Link Button Skeleton */}
+          <div className="mb-4 sm:mb-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#FFFFFF] border border-[#E5E7EB]">
+              <ArrowLeft size={16} className="text-[#94A3B8]" />
+              <Skeleton width={96} height={16} borderRadius={6} />
+            </div>
+          </div>
+
+          {/* Main Product Display Card Skeleton */}
+          <div className="bg-[#FFFFFF] rounded-[20px] sm:rounded-[24px] border border-[#E5E7EB] shadow-sm overflow-hidden flex flex-col md:flex-row">
+            {/* Image Area Skeleton */}
+            <div className="w-full md:w-1/2 bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9] border-b md:border-b-0 md:border-r border-[#E5E7EB] relative flex items-center justify-center p-6 sm:p-10 lg:p-12 min-h-[300px] sm:min-h-[400px] md:min-h-[500px]">
+              <div className="w-full h-full max-w-[280px] sm:max-w-[360px] md:max-w-[420px] aspect-square flex items-center justify-center p-4">
+                <Skeleton
+                  width="100%"
+                  height="100%"
+                  borderRadius={18}
+                  className="w-full h-full"
+                />
+              </div>
+            </div>
+
+            {/* Info & Purchase Details Section Skeleton */}
+            <div className="w-full md:w-1/2 p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+              <div>
+                {/* Product Badges Skeleton */}
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  <Skeleton width={52} height={24} borderRadius={6} />
+                  <Skeleton width={116} height={24} borderRadius={9999} />
+                  <Skeleton width={136} height={24} borderRadius={9999} />
+                </div>
+
+                {/* Product Title Skeleton */}
+                <div className="space-y-2 mb-5">
+                  <Skeleton width="85%" height={32} borderRadius={8} />
+                  <Skeleton width="55%" height={32} borderRadius={8} />
+                </div>
+
+                {/* Price Box Skeleton */}
+                <div className="bg-[#F8FAFC] border border-[#E5E7EB] rounded-[16px] p-4 sm:p-5 mb-6 space-y-3">
+                  <Skeleton width={110} height={14} borderRadius={4} />
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <Skeleton width={140} height={36} borderRadius={8} />
+                    <Skeleton width={160} height={16} borderRadius={6} />
+                  </div>
+                  <Skeleton width={220} height={14} borderRadius={4} />
+                </div>
+
+                {/* Enterprise B2B Trust Grid Skeleton */}
+                <div className="grid grid-cols-2 gap-3 mb-6">
+                  <div className="p-3 rounded-[12px] bg-[#F1F5F9]/60 border border-[#E5E7EB] flex items-center gap-2.5">
+                    <Skeleton width={32} height={32} borderRadius={8} />
+                    <div className="space-y-1 flex-1">
+                      <Skeleton width={68} height={14} borderRadius={4} />
+                      <Skeleton width={88} height={11} borderRadius={4} />
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-[12px] bg-[#F1F5F9]/60 border border-[#E5E7EB] flex items-center gap-2.5">
+                    <Skeleton width={32} height={32} borderRadius={8} />
+                    <div className="space-y-1 flex-1">
+                      <Skeleton width={78} height={14} borderRadius={4} />
+                      <Skeleton width={88} height={11} borderRadius={4} />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Product Description Skeleton */}
+                <div className="pt-5 border-t border-[#E5E7EB] space-y-2">
+                  <Skeleton width={150} height={16} borderRadius={6} className="mb-2" />
+                  <Skeleton width="100%" height={14} borderRadius={6} />
+                  <Skeleton width="92%" height={14} borderRadius={6} />
+                  <Skeleton width="78%" height={14} borderRadius={6} />
+                </div>
+              </div>
+
+              {/* Desktop Action Buttons Skeleton */}
+              <div className="pt-4 border-t border-[#E5E7EB] hidden md:flex gap-3">
+                <div className="flex-1">
+                  <Skeleton height={52} borderRadius={12} />
+                </div>
+                <div className="flex-1">
+                  <Skeleton height={52} borderRadius={12} />
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Mobile Sticky Bottom Bar Skeleton */}
+        <div className="md:hidden fixed bottom-0 left-0 right-0 p-3 sm:p-4 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] z-40 flex items-center gap-2.5">
+          <div className="flex-1">
+            <Skeleton height={48} borderRadius={12} />
+          </div>
+          <div className="flex-1">
+            <Skeleton height={48} borderRadius={12} />
+          </div>
+        </div>
+      </section>
+    </SkeletonTheme>
   );
 }
 
@@ -120,15 +218,26 @@ const ProductDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [imgError, setImgError] = useState(false);
-  const [addedFeedback, setAddedFeedback] = useState(false);
-
-  const { addToCart, isInCart } = useCart();
+  const { addToCart, updateQty, removeFromCart, getItemQty } = useCart();
+  const cartQty = product ? getItemQty(product.id) : 0;
 
   const handleAddToCart = () => {
     if (!product) return;
     addToCart(product);
-    setAddedFeedback(true);
-    setTimeout(() => setAddedFeedback(false), 1800);
+  };
+
+  const handleDecreaseQty = () => {
+    if (!product) return;
+    if (cartQty <= 1) {
+      removeFromCart(product.id);
+    } else {
+      updateQty(product.id, cartQty - 1);
+    }
+  };
+
+  const handleIncreaseQty = () => {
+    if (!product) return;
+    updateQty(product.id, cartQty + 1);
   };
 
   const fetchProductDetails = useCallback(async () => {
@@ -162,7 +271,7 @@ const ProductDetails = () => {
     fetchProductDetails();
   }, [fetchProductDetails]);
 
-  if (loading) return <LoadingState />;
+  if (loading) return <ProductDetailsSkeleton />;
   if (error) return <ErrorState message={error} onRetry={fetchProductDetails} />;
   if (!product || product.is_active === false || product.archived_at != null) return <NotFoundState />;
 
@@ -322,24 +431,43 @@ const ProductDetails = () => {
 
             {/* Desktop Action Buttons */}
             <div className="pt-4 border-t border-[#E5E7EB] hidden md:flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className={`flex-1 h-[52px] rounded-[12px] text-[15px] font-bold active:scale-[0.98] transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer ${addedFeedback
-                    ? 'bg-[#16A34A] text-[#FFFFFF]'
-                    : isInCart(product?.id)
-                      ? 'bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] hover:bg-[#DCFCE7]'
-                      : 'bg-[#DC2626] text-[#FFFFFF] hover:bg-[#B91C1C]'
-                  }`}
-              >
-                {addedFeedback ? (
-                  <><Check size={18} /><span>Added to Cart!</span></>
-                ) : isInCart(product?.id) ? (
-                  <><ShoppingCart size={18} /><span>Add Again</span></>
-                ) : (
-                  <><ShoppingCart size={18} /><span>Add to Cart</span></>
-                )}
-              </button>
+              {cartQty > 0 ? (
+                <div className="flex-1 h-[52px] rounded-[12px] bg-[#16A34A] text-white border-2 border-[#16A34A] shadow-xs flex items-center justify-between overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={handleDecreaseQty}
+                    aria-label={`Decrease quantity of ${product.name || 'product'}`}
+                    className="w-14 h-full flex items-center justify-center text-white/90 hover:text-white hover:bg-[#15803D] active:scale-95 transition-all cursor-pointer"
+                  >
+                    <Minus size={18} strokeWidth={2.5} />
+                  </button>
+                  <div className="flex items-center gap-2 justify-center">
+                    <span className="text-[18px] font-bold text-white select-none">
+                      {cartQty}
+                    </span>
+                    <span className="text-[13px] font-medium text-white/90">
+                      in cart
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleIncreaseQty}
+                    aria-label={`Increase quantity of ${product.name || 'product'}`}
+                    className="w-14 h-full flex items-center justify-center text-white/90 hover:text-white hover:bg-[#15803D] active:scale-95 transition-all cursor-pointer"
+                  >
+                    <Plus size={18} strokeWidth={2.5} />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="flex-1 h-[52px] rounded-[12px] text-[15px] font-bold active:scale-[0.98] transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer bg-[#FFFFFF] text-[#16A34A] border-2 border-[#16A34A] hover:bg-[#F0FDF4]"
+                >
+                  <ShoppingCart size={18} />
+                  <span>Add to Cart</span>
+                </button>
+              )}
 
               <Link to="/contact" className="flex-1">
                 <button className="w-full h-[52px] rounded-[12px] bg-[#0F172A] text-white text-[15px] font-bold hover:bg-[#1E293B] active:scale-[0.98] transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer">
@@ -356,24 +484,43 @@ const ProductDetails = () => {
 
       {/* Mobile Sticky Bottom Bar (Only visible on screens < 768px) */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 p-3 sm:p-4 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={handleAddToCart}
-          className={`flex-1 h-[48px] rounded-[12px] text-[14px] font-bold active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer ${addedFeedback
-              ? 'bg-[#16A34A] text-white'
-              : isInCart(product?.id)
-                ? 'bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A]'
-                : 'bg-[#DC2626] text-white hover:bg-[#B91C1C]'
-            }`}
-        >
-          {addedFeedback ? (
-            <><Check size={18} /><span>Added!</span></>
-          ) : isInCart(product?.id) ? (
-            <><ShoppingCart size={18} /><span>Add Again</span></>
-          ) : (
-            <><ShoppingCart size={18} /><span>Add to Cart</span></>
-          )}
-        </button>
+        {cartQty > 0 ? (
+          <div className="flex-1 h-[48px] rounded-[12px] bg-[#16A34A] text-white border-2 border-[#16A34A] shadow-xs flex items-center justify-between overflow-hidden">
+            <button
+              type="button"
+              onClick={handleDecreaseQty}
+              aria-label={`Decrease quantity of ${product.name || 'product'}`}
+              className="w-12 h-full flex items-center justify-center text-white/90 hover:text-white hover:bg-[#15803D] active:scale-95 transition-all cursor-pointer"
+            >
+              <Minus size={16} strokeWidth={2.5} />
+            </button>
+            <div className="flex items-center gap-1.5 justify-center">
+              <span className="text-[16px] font-bold text-white select-none">
+                {cartQty}
+              </span>
+              <span className="text-[12px] font-medium text-white/90">
+                in cart
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleIncreaseQty}
+              aria-label={`Increase quantity of ${product.name || 'product'}`}
+              className="w-12 h-full flex items-center justify-center text-white/90 hover:text-white hover:bg-[#15803D] active:scale-95 transition-all cursor-pointer"
+            >
+              <Plus size={16} strokeWidth={2.5} />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            className="flex-1 h-[48px] rounded-[12px] text-[14px] font-bold active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer bg-[#FFFFFF] text-[#16A34A] border-2 border-[#16A34A] hover:bg-[#F0FDF4]"
+          >
+            <ShoppingCart size={18} />
+            <span>Add to Cart</span>
+          </button>
+        )}
         <Link to="/contact" className="flex-1">
           <button className="w-full h-[48px] rounded-[12px] bg-[#0F172A] text-white text-[14px] font-bold hover:bg-[#1E293B] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
             <MessageSquare size={18} />

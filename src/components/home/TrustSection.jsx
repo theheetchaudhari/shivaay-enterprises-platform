@@ -1,4 +1,4 @@
-import React from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Package, Truck, HeartHandshake } from 'lucide-react';
 
@@ -42,7 +42,7 @@ const TrustCard = ({ item, index }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="bg-[#FFFFFF] rounded-[16px] border border-[#E5E7EB] shadow-sm hover:shadow-md transition-shadow p-6 md:p-8 flex flex-col items-center text-center h-full"
+      className="w-full min-w-full shrink-0 snap-center sm:w-auto sm:min-w-0 sm:shrink sm:snap-align-none bg-[#FFFFFF] rounded-[16px] border border-[#E5E7EB] shadow-sm hover:shadow-md transition-shadow p-6 md:p-8 flex flex-col items-center text-center h-full"
     >
       <div className={`w-14 h-14 rounded-[12px] flex items-center justify-center mb-6 ${item.iconBg} ${item.iconColor}`}>
         <Icon size={28} strokeWidth={2} />
@@ -58,6 +58,37 @@ const TrustCard = ({ item, index }) => {
 };
 
 const TrustSection = () => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const carouselRef = useRef(null);
+
+  const handleScroll = useCallback(() => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const { scrollLeft, clientWidth } = el;
+    if (clientWidth === 0) return;
+
+    // Width of card + 24px gap (gap-6)
+    const firstCard = el.children[0];
+    const step = firstCard ? firstCard.offsetWidth + 24 : clientWidth + 24;
+    const nextIndex = Math.min(
+      trustItems.length - 1,
+      Math.max(0, Math.round(scrollLeft / step))
+    );
+
+    setActiveIndex((prev) => (prev !== nextIndex ? nextIndex : prev));
+  }, []);
+
+  const scrollToSlide = (index) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const firstCard = el.children[0];
+    const step = firstCard ? firstCard.offsetWidth + 24 : el.clientWidth + 24;
+    el.scrollTo({
+      left: index * step,
+      behavior: 'smooth'
+    });
+  };
+
   return (
     <section className="w-full bg-[#FFFFFF] py-[56px] md:py-[72px] lg:py-[96px] px-4 sm:px-5 md:px-6">
       <div className="max-w-[1280px] mx-auto w-full flex flex-col items-center">
@@ -94,11 +125,42 @@ const TrustSection = () => {
           to your business.
         </motion.p>
 
-        {/* Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 w-full">
+        {/* Cards Carousel (Mobile) / Grid (Tablet & Desktop) */}
+        <div
+          ref={carouselRef}
+          onScroll={handleScroll}
+          className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1 sm:py-0 sm:overflow-visible sm:snap-none sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 w-full"
+        >
           {trustItems.map((item, index) => (
             <TrustCard key={item.title} item={item} index={index} />
           ))}
+        </div>
+
+        {/* Mobile Pagination Dots */}
+        <div
+          className="flex justify-center items-center gap-2 mt-6 sm:hidden"
+          role="tablist"
+          aria-label="Trust cards pagination"
+        >
+          {trustItems.map((item, index) => {
+            const isActive = activeIndex === index;
+            return (
+              <button
+                key={item.title}
+                type="button"
+                role="tab"
+                id={`trust-dot-${index}`}
+                aria-selected={isActive}
+                aria-label={`Go to slide ${index + 1}: ${item.title}${isActive ? ' (current slide)' : ''}`}
+                onClick={() => scrollToSlide(index)}
+                className={`h-2 rounded-full transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 ${
+                  isActive
+                    ? 'w-6 bg-[#DC2626]'
+                    : 'w-2 bg-[#E5E7EB] hover:bg-[#CBD5E1]'
+                }`}
+              />
+            );
+          })}
         </div>
       </div>
     </section>

@@ -1,15 +1,20 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Package, Loader2, AlertCircle, ImageOff, Search, X, ArrowUpRight, ShoppingCart, Check } from 'lucide-react';
+import { Package, AlertCircle, ImageOff, Search, X, Check, Minus, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Skeleton, { SkeletonTheme } from 'react-loading-skeleton';
+import 'react-loading-skeleton/dist/skeleton.css';
 import { publicSupabase } from '../lib/supabase';
 import { useCart } from '../context/CartContext';
+
+// ─── Search Placeholder Suggestions ──────────────────────────────────────────
+// Edit, add, or remove words here to change the animated typing placeholder:
+const SEARCH_SUGGESTIONS = ['Water', 'Masala', 'Pepsi', 'Coca Cola'];
 
 // ─── Product Card Component ───────────────────────────────────────────────────
 function ProductCard({ product, index }) {
   const [imgError, setImgError] = useState(false);
-  const [addedFeedback, setAddedFeedback] = useState(false);
-  const { addToCart, isInCart, openDrawer } = useCart();
+  const { addToCart, updateQty, removeFromCart, getItemQty } = useCart();
 
   const hasImage = product.image_url && !imgError;
   const formattedPrice =
@@ -19,14 +24,13 @@ function ProductCard({ product, index }) {
       })}`
       : null;
 
-  const inCart = isInCart(product.id);
+  const cartQty = getItemQty(product.id);
+  const inCart = cartQty > 0;
 
   const handleAddToCart = (e) => {
     e.preventDefault(); // prevent Link navigation
     e.stopPropagation();
     addToCart(product);
-    setAddedFeedback(true);
-    setTimeout(() => setAddedFeedback(false), 1800);
   };
 
   return (
@@ -94,7 +98,7 @@ function ProductCard({ product, index }) {
           </div>
 
           {/* Price & Action Row */}
-          <div className="pt-2 border-t border-[#F8FAFC] flex items-center justify-between gap-2 mt-auto">
+          <div className="pt-2.5 border-t border-[#F1F5F9] flex items-center justify-between gap-2 mt-auto">
             <div>
               {formattedPrice ? (
                 <span className="text-[13px] sm:text-[15px] md:text-[16px] font-extrabold text-[#0F172A] tracking-tight">
@@ -107,62 +111,128 @@ function ProductCard({ product, index }) {
               )}
             </div>
 
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#64748B] group-hover:bg-[#0F172A] group-hover:border-[#0F172A] group-hover:text-[#FFFFFF] transition-all duration-200 shrink-0">
-              <ArrowUpRight size={14} className="sm:w-4 sm:h-4" />
-            </div>
+            {/* Green Add to Cart / Quantity Stepper aligned with price */}
+            {cartQty > 0 ? (
+              <div
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                className="h-7 sm:h-8 px-0.5 rounded-[8px] bg-[#16A34A] text-[#FFFFFF] border border-[#16A34A] flex items-center shadow-xs overflow-hidden shrink-0"
+              >
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (cartQty <= 1) {
+                      removeFromCart(product.id);
+                    } else {
+                      updateQty(product.id, cartQty - 1);
+                    }
+                  }}
+                  aria-label={`Decrease quantity of ${product.name || 'product'}`}
+                  className="w-6 sm:w-7 h-full flex items-center justify-center text-white/90 hover:text-white hover:bg-[#15803D] active:scale-90 transition-colors cursor-pointer"
+                >
+                  <Minus size={13} strokeWidth={2.5} />
+                </button>
+                <span className="w-6 sm:w-7 text-center text-[12px] sm:text-[13px] font-bold text-white select-none">
+                  {cartQty}
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    updateQty(product.id, cartQty + 1);
+                  }}
+                  aria-label={`Increase quantity of ${product.name || 'product'}`}
+                  className="w-6 sm:w-7 h-full flex items-center justify-center text-white/90 hover:text-white hover:bg-[#15803D] active:scale-90 transition-colors cursor-pointer"
+                >
+                  <Plus size={13} strokeWidth={2.5} />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                aria-label={`Add ${product.name || 'product'} to cart`}
+                className="h-7 sm:h-8 px-2.5 sm:px-3 rounded-[8px] text-[11px] sm:text-[12px] font-bold bg-[#FFFFFF] text-[#16A34A] border border-[#16A34A] hover:bg-[#F0FDF4] active:scale-95 transition-all flex items-center justify-center gap-1 shadow-xs cursor-pointer shrink-0"
+              >
+                <Plus size={13} strokeWidth={2.5} />
+                <span>ADD</span>
+              </button>
+            )}
           </div>
         </div>
       </Link>
-
-      {/* Add to Cart Button — sits outside the Link to prevent navigation */}
-      <div className="px-3 pb-3 sm:px-4 sm:pb-4">
-        <button
-          type="button"
-          onClick={handleAddToCart}
-          aria-label={`Add ${product.name || 'product'} to cart`}
-          className={`w-full h-[34px] sm:h-[38px] rounded-[10px] text-[12px] sm:text-[13px] font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${addedFeedback
-              ? 'bg-[#16A34A] text-[#FFFFFF]'
-              : inCart
-                ? 'bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] hover:bg-[#DCFCE7]'
-                : 'bg-[#0F172A] text-[#FFFFFF] hover:bg-[#1E293B]'
-            }`}
-        >
-          {addedFeedback ? (
-            <>
-              <Check size={14} />
-              <span>Added!</span>
-            </>
-          ) : inCart ? (
-            <>
-              <ShoppingCart size={13} />
-              <span>Add Again</span>
-            </>
-          ) : (
-            <>
-              <ShoppingCart size={13} />
-              <span>Add to Cart</span>
-            </>
-          )}
-        </button>
-      </div>
     </motion.div>
   );
 }
 
-// ─── Loading State ────────────────────────────────────────────────────────────
-function LoadingState() {
+// ─── Skeleton Screen Components ──────────────────────────────────────────────
+function ProductCardSkeleton() {
   return (
-    <div className="flex flex-col items-center justify-center py-24 md:py-32">
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-      >
-        <Loader2 size={32} className="text-[#DC2626]" />
-      </motion.div>
-      <p className="mt-4 text-[14px] sm:text-[15px] text-[#64748B] font-medium">
-        Loading product catalogue…
-      </p>
+    <div className="bg-[#FFFFFF] rounded-[14px] sm:rounded-[16px] border border-[#E2E8F0] shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col overflow-hidden">
+      {/* Product Image Area */}
+      <div className="relative aspect-square w-full bg-[#F8FAFC] border-b border-[#F1F5F9] p-3 sm:p-4 flex items-center justify-center">
+        {/* Category Badge skeleton */}
+        <div className="absolute top-2.5 left-2.5 z-10">
+          <Skeleton width={60} height={18} borderRadius={9999} />
+        </div>
+        {/* Centered Image placeholder */}
+        <div className="w-full h-full flex items-center justify-center p-2">
+          <Skeleton
+            width={120}
+            height={120}
+            borderRadius={16}
+            className="max-w-full max-h-full"
+          />
+        </div>
+      </div>
+
+      {/* Product Info Section */}
+      <div className="p-3 sm:p-4 md:p-4 flex flex-col flex-1 justify-between gap-3">
+        <div>
+          {/* Title lines */}
+          <Skeleton width="88%" height={16} borderRadius={6} />
+          <div className="mt-1.5">
+            <Skeleton width="60%" height={14} borderRadius={6} />
+          </div>
+
+          {/* Description lines (desktop) */}
+          <div className="hidden sm:block mt-2.5 space-y-1">
+            <Skeleton width="100%" height={11} borderRadius={4} />
+            <Skeleton width="75%" height={11} borderRadius={4} />
+          </div>
+        </div>
+
+        {/* Price & Action Row */}
+        <div className="pt-2.5 border-t border-[#F1F5F9] flex items-center justify-between gap-2 mt-auto">
+          {/* Price */}
+          <Skeleton width={68} height={20} borderRadius={6} />
+          {/* Add button */}
+          <Skeleton width={58} height={30} borderRadius={8} />
+        </div>
+      </div>
     </div>
+  );
+}
+
+function ProductsSkeleton() {
+  return (
+    <SkeletonTheme baseColor="#E2E8F0" highlightColor="#F8FAFC">
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <Skeleton width={120} height={16} borderRadius={6} />
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <ProductCardSkeleton key={index} />
+          ))}
+        </div>
+      </div>
+    </SkeletonTheme>
   );
 }
 
@@ -224,6 +294,45 @@ const Products = () => {
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Typing animation state for the search placeholder
+  const [placeholderWord, setPlaceholderWord] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [wordIndex, setWordIndex] = useState(0);
+
+  // Animated typing effect that loops through SEARCH_SUGGESTIONS
+  useEffect(() => {
+    if (!SEARCH_SUGGESTIONS.length) return;
+
+    const currentTarget = SEARCH_SUGGESTIONS[wordIndex % SEARCH_SUGGESTIONS.length];
+
+    if (!isDeleting) {
+      if (placeholderWord === currentTarget) {
+        const pauseTimeout = setTimeout(() => {
+          setIsDeleting(true);
+        }, 1600);
+        return () => clearTimeout(pauseTimeout);
+      }
+
+      const typeTimeout = setTimeout(() => {
+        setPlaceholderWord(currentTarget.slice(0, placeholderWord.length + 1));
+      }, 90);
+      return () => clearTimeout(typeTimeout);
+    } else {
+      if (placeholderWord === '') {
+        const nextWordTimeout = setTimeout(() => {
+          setIsDeleting(false);
+          setWordIndex((prev) => (prev + 1) % SEARCH_SUGGESTIONS.length);
+        }, 300);
+        return () => clearTimeout(nextWordTimeout);
+      }
+
+      const deleteTimeout = setTimeout(() => {
+        setPlaceholderWord(currentTarget.slice(0, placeholderWord.length - 1));
+      }, 45);
+      return () => clearTimeout(deleteTimeout);
+    }
+  }, [placeholderWord, isDeleting, wordIndex]);
+
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -279,6 +388,14 @@ const Products = () => {
             </p>
           </motion.div>
 
+          {loading && (
+            <div className="w-full md:w-80 shrink-0">
+              <SkeletonTheme baseColor="#E2E8F0" highlightColor="#F8FAFC">
+                <Skeleton height={44} borderRadius={12} />
+              </SkeletonTheme>
+            </div>
+          )}
+
           {!loading && !error && products.length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -293,7 +410,7 @@ const Products = () => {
                 <input
                   id="products-search-input"
                   type="text"
-                  placeholder="Search products…"
+                  placeholder={`Search "${placeholderWord}"`}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full h-11 bg-[#FFFFFF] border border-[#E2E8F0] rounded-[12px] text-[14px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 transition-all pl-10 pr-10 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
@@ -314,7 +431,7 @@ const Products = () => {
         </div>
 
         {/* State Displays */}
-        {loading && <LoadingState />}
+        {loading && <ProductsSkeleton />}
         {!loading && error && <ErrorState message={error} onRetry={fetchProducts} />}
         {!loading && !error && products.length === 0 && <EmptyState />}
 
