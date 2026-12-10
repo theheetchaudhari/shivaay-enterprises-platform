@@ -64,20 +64,37 @@ export async function fetchInventoryItems() {
 }
 
 /**
+ * Generate a unique UUID v4 client request ID for idempotent stock movements.
+ */
+export function createClientRequestId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+/**
  * Record a stock movement ('stock_in' or 'adjustment') via SECURITY DEFINER RPC.
  * Never mutates inventory_balances or inventory_movements directly.
+ * Uses clientRequestId for server-side idempotency.
  */
 export async function recordInventoryMovement({
   productId,
   movementType,
   quantityDelta,
   reason,
+  clientRequestId,
 }) {
   const { data, error } = await supabase.rpc('record_inventory_movement', {
     p_product_id: productId,
     p_movement_type: movementType,
     p_quantity_delta: quantityDelta,
     p_reason: reason,
+    p_client_request_id: clientRequestId || createClientRequestId(),
   });
 
   if (error) {

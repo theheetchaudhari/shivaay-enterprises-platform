@@ -28,6 +28,7 @@ import StockAdjustmentModal from './StockAdjustmentModal';
 import LowStockSettings from './LowStockSettings';
 import ProductInventoryDetailModal from './ProductInventoryDetailModal';
 import StockHistory from './StockHistory';
+import CustomSelect from './CustomSelect';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 16 },
@@ -196,6 +197,8 @@ const InventoryDashboard = () => {
 
   const purchaseCardValue = loading
     ? '…'
+    : error
+    ? '—'
     : metrics.totalProducts === 0
     ? formatINR(0)
     : metrics.stockPurchaseValue !== null
@@ -204,12 +207,16 @@ const InventoryDashboard = () => {
 
   const purchaseCardNote = loading
     ? 'Calculating current-cost stock value…'
+    : error
+    ? 'Unable to load inventory valuation'
     : metrics.missingPurchasePriceCount > 0
     ? `Current cost basis • ${metrics.missingPurchasePriceCount} product(s) missing purchase price`
     : 'Current purchase price × stock on hand';
 
   const salesCardValue = loading
     ? '…'
+    : error
+    ? '—'
     : metrics.totalProducts === 0
     ? formatINR(0)
     : metrics.potentialSalesValue !== null
@@ -218,12 +225,16 @@ const InventoryDashboard = () => {
 
   const salesCardNote = loading
     ? 'Calculating potential revenue…'
+    : error
+    ? 'Unable to load sales valuation'
     : metrics.missingSellingPriceCount > 0
     ? `${metrics.missingSellingPriceCount} product(s) missing selling price`
     : 'Selling price × stock on hand';
 
   const marginCardValue = loading
     ? '…'
+    : error
+    ? '—'
     : metrics.totalProducts === 0
     ? formatINR(0)
     : metrics.potentialGrossMargin !== null
@@ -232,6 +243,8 @@ const InventoryDashboard = () => {
 
   const marginCardNote = loading
     ? 'Calculating estimated margin…'
+    : error
+    ? 'Unable to load margin estimate'
     : metrics.incompletePricingCount > 0
     ? `Estimate before expenses & taxes • Excludes ${metrics.incompletePricingCount} unpriced item(s)`
     : 'Estimate before expenses & taxes';
@@ -268,8 +281,13 @@ const InventoryDashboard = () => {
             id="inventory-add-stock-global-btn"
             type="button"
             disabled={loading || items.length === 0}
+            title={
+              !loading && !error && items.length === 0
+                ? 'No active products available for inventory'
+                : undefined
+            }
             onClick={() => setStockInTarget({ product: items[0] || null })}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#0F172A] text-white px-4 py-2.5 rounded-[12px] text-[14px] font-semibold hover:bg-[#1e293b] transition-colors shadow-sm disabled:opacity-50"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#0F172A] text-white px-4 py-2.5 rounded-[12px] text-[14px] font-semibold hover:bg-[#1e293b] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus size={16} />
             Add Stock
@@ -278,8 +296,13 @@ const InventoryDashboard = () => {
             id="inventory-adjust-stock-global-btn"
             type="button"
             disabled={loading || items.length === 0}
+            title={
+              !loading && !error && items.length === 0
+                ? 'No active products available for inventory'
+                : undefined
+            }
             onClick={() => setAdjustTarget({ product: items[0] || null })}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-white text-[#0F172A] border border-[#E5E7EB] px-4 py-2.5 rounded-[12px] text-[14px] font-semibold hover:bg-[#F8FAFC] transition-colors disabled:opacity-50"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-white text-[#0F172A] border border-[#E5E7EB] px-4 py-2.5 rounded-[12px] text-[14px] font-semibold hover:bg-[#F8FAFC] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <SlidersHorizontal size={15} />
             Adjust Stock
@@ -318,10 +341,12 @@ const InventoryDashboard = () => {
         <SummaryCard
           id="inv-kpi-total-products"
           label="Total Products"
-          value={loading ? '…' : metrics.totalProducts.toLocaleString('en-IN')}
+          value={loading ? '…' : error ? '—' : metrics.totalProducts.toLocaleString('en-IN')}
           note={
             loading
               ? 'Loading tracked SKUs…'
+              : error
+              ? 'Inventory data failed to load'
               : `${metrics.lowStockCount} low stock • ${metrics.outOfStockCount} out of stock`
           }
           icon={Package}
@@ -444,18 +469,19 @@ const InventoryDashboard = () => {
               </div>
 
               <div className="flex items-center gap-2.5">
-                <select
+                <CustomSelect
                   id="inventory-status-filter"
                   value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  aria-label="Filter by stock status"
-                  className="flex-1 sm:w-[180px] h-11 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[12px] px-3.5 text-[14px] font-medium text-[#111827] focus:outline-none focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10"
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="in_stock">In Stock</option>
-                  <option value="low_stock">Low Stock</option>
-                  <option value="out_of_stock">Out of Stock</option>
-                </select>
+                  onChange={(val) => setStatusFilter(val)}
+                  ariaLabel="Filter by stock status"
+                  className="flex-1 sm:w-[190px]"
+                  options={[
+                    { value: 'all', label: 'All Statuses' },
+                    { value: 'in_stock', label: 'In Stock' },
+                    { value: 'low_stock', label: 'Low Stock' },
+                    { value: 'out_of_stock', label: 'Out of Stock' },
+                  ]}
+                />
 
                 <button
                   id="inventory-refresh-btn"
@@ -500,6 +526,7 @@ const InventoryDashboard = () => {
 
           <InventoryTable
             items={filteredItems}
+            totalActiveProducts={items.length}
             loading={loading}
             error={error}
             hasFilters={hasFilters}

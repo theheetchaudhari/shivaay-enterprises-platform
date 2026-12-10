@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -8,7 +8,8 @@ import {
   ArrowRight,
   CheckCircle2,
 } from 'lucide-react';
-import { recordInventoryMovement } from './inventoryService';
+import { recordInventoryMovement, createClientRequestId } from './inventoryService';
+import CustomSelect from './CustomSelect';
 
 const StockAdjustmentModal = ({
   open,
@@ -23,6 +24,8 @@ const StockAdjustmentModal = ({
   const [step, setStep] = useState('edit'); // 'edit' | 'review'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const isSubmittingRef = useRef(false);
+  const clientRequestIdRef = useRef(null);
 
   const selectedProduct = useMemo(
     () => products.find((p) => p.id === productId) || null,
@@ -69,9 +72,15 @@ const StockAdjustmentModal = ({
   };
 
   const handleConfirm = async () => {
+    if (isSubmittingRef.current) return;
     if (!selectedProduct || !isValidDelta || !reason.trim()) return;
+    isSubmittingRef.current = true;
     setLoading(true);
     setError(null);
+
+    if (!clientRequestIdRef.current) {
+      clientRequestIdRef.current = createClientRequestId();
+    }
 
     try {
       await recordInventoryMovement({
@@ -79,8 +88,10 @@ const StockAdjustmentModal = ({
         movementType: 'adjustment',
         quantityDelta: parsedDelta,
         reason: reason.trim(),
+        clientRequestId: clientRequestIdRef.current,
       });
 
+      clientRequestIdRef.current = null;
       const sign = parsedDelta > 0 ? `+${parsedDelta}` : String(parsedDelta);
       onSuccess?.(
         `Adjusted ${selectedProduct.name} by ${sign} ${selectedProduct.stock_unit}.`
@@ -90,6 +101,7 @@ const StockAdjustmentModal = ({
       setError(err.message || 'Failed to adjust stock. Please try again.');
       setStep('edit');
     } finally {
+      isSubmittingRef.current = false;
       setLoading(false);
     }
   };
@@ -158,22 +170,24 @@ const StockAdjustmentModal = ({
                   <label htmlFor="stock-adjust-product" className="text-[13px] font-semibold text-[#374151]">
                     Product <span className="text-[#DC2626]">*</span>
                   </label>
-                  <select
+                  <CustomSelect
                     id="stock-adjust-product"
                     value={productId}
-                    onChange={(e) => {
-                      setProductId(e.target.value);
+                    onChange={(val) => {
+                      setProductId(val);
+                      clientRequestIdRef.current = null;
                       setError(null);
                     }}
                     disabled={loading}
-                    className="w-full h-11 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[12px] px-3.5 text-[14px] text-[#111827] focus:outline-none focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10"
-                  >
-                    {products.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} ({p.sku}) — {p.quantity} {p.stock_unit}
-                      </option>
-                    ))}
-                  </select>
+                    searchable
+                    searchPlaceholder="Search product or SKU…"
+                    ariaLabel="Select product"
+                    options={products.map((p) => ({
+                      value: p.id,
+                      label: p.name,
+                      sublabel: `${p.sku} • ${p.quantity.toLocaleString('en-IN')} ${p.stock_unit}`,
+                    }))}
+                  />
                 </div>
 
                 {/* Current stock */}
@@ -200,6 +214,7 @@ const StockAdjustmentModal = ({
                     value={deltaInput}
                     onChange={(e) => {
                       setDeltaInput(e.target.value);
+                      clientRequestIdRef.current = null;
                       setError(null);
                     }}
                     disabled={loading}
@@ -232,6 +247,7 @@ const StockAdjustmentModal = ({
                     value={reason}
                     onChange={(e) => {
                       setReason(e.target.value);
+                      clientRequestIdRef.current = null;
                       setError(null);
                     }}
                     disabled={loading}

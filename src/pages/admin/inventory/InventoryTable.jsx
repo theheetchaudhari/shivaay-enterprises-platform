@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Package,
@@ -9,6 +10,7 @@ import {
   AlertTriangle,
   SearchX,
   Eye,
+  ArrowRight,
 } from 'lucide-react';
 import { formatINR } from './inventoryService';
 
@@ -354,6 +356,7 @@ function InventoryMobileCard({
 
 const InventoryTable = ({
   items,
+  totalActiveProducts = items.length,
   loading,
   error,
   hasFilters,
@@ -399,27 +402,30 @@ const InventoryTable = ({
   }
 
   if (items.length === 0) {
+    const showFilterEmpty = totalActiveProducts > 0 && hasFilters;
     return (
       <div
         id="inventory-table-empty"
         className="bg-white rounded-[16px] border border-[#E5E7EB] shadow-sm flex flex-col items-center justify-center py-16 px-4 text-center"
       >
         <div className="w-14 h-14 rounded-[16px] bg-[#F1F5F9] flex items-center justify-center mb-4">
-          {hasFilters ? (
+          {showFilterEmpty ? (
             <SearchX size={26} className="text-[#94A3B8]" />
           ) : (
             <Package size={26} className="text-[#94A3B8]" />
           )}
         </div>
-        <h3 className="text-[16px] font-bold text-[#0F172A] mb-1">
-          {hasFilters ? 'No matching products' : 'No products in inventory'}
+        <h3 className="text-[16px] font-bold text-[#0F172A] mb-1.5">
+          {showFilterEmpty
+            ? 'No matching products'
+            : 'No active products available for inventory.'}
         </h3>
-        <p className="text-[13px] text-[#64748B] max-w-sm mb-4">
-          {hasFilters
+        <p className="text-[13px] text-[#64748B] max-w-md mb-5 leading-relaxed">
+          {showFilterEmpty
             ? 'Try adjusting your search query or stock status filter.'
-            : 'Add products in the Products page to start tracking inventory.'}
+            : 'Archived products cannot receive stock movements. Restore an archived product or create a new product in Admin Products to manage stock.'}
         </p>
-        {hasFilters && (
+        {showFilterEmpty ? (
           <button
             type="button"
             onClick={onClearFilters}
@@ -427,6 +433,15 @@ const InventoryTable = ({
           >
             Clear Filters
           </button>
+        ) : (
+          <Link
+            id="inventory-go-to-products-link"
+            to="/admin/products"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[12px] bg-[#0F172A] text-white text-[14px] font-semibold hover:bg-[#1e293b] transition-colors shadow-sm"
+          >
+            Go to Admin Products
+            <ArrowRight size={16} />
+          </Link>
         )}
       </div>
     );

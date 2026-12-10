@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import AdminLayout from '../../layouts/AdminLayout';
 import { supabase } from '../../lib/supabase';
+import CustomSelect from './inventory/CustomSelect';
 
 // ─── Animation variants ───────────────────────────────────────────────────────
 const fadeUp = {
@@ -850,21 +851,19 @@ const AdminProducts = () => {
                 {/* Stock Unit */}
                 <div className="sm:col-span-2">
                   <FieldWrapper label="Stock Unit" htmlFor="product-stock-unit" required>
-                    <select
+                    <CustomSelect
                       id="product-stock-unit"
-                      name="stock_unit"
                       value={form.stock_unit}
-                      onChange={handleFormChange}
+                      onChange={(val) =>
+                        setForm((prev) => ({ ...prev, stock_unit: val }))
+                      }
                       disabled={submitLoading}
-                      className="w-full h-11 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[12px] px-4 text-[15px] text-[#111827] focus:outline-none focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 transition-all"
-                    >
-                      {STOCK_UNIT_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                      <option value={CUSTOM_UNIT_VALUE}>Custom</option>
-                    </select>
+                      ariaLabel="Select stock unit"
+                      options={[
+                        ...STOCK_UNIT_OPTIONS,
+                        { value: CUSTOM_UNIT_VALUE, label: 'Custom' },
+                      ]}
+                    />
                   </FieldWrapper>
                 </div>
 

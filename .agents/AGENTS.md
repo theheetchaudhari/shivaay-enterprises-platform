@@ -34,7 +34,7 @@ This project is a **multi-entry Vite application** with two completely separate 
 
 - The public site and admin panel share the same `src/` codebase but have **separate routing trees**.
 - Public routes: `/`, `/products`, `/products/:id`, `/contact`, `/about`, `/login`
-- Admin routes: `/admin/login`, `/admin/dashboard`, `/admin/products`
+- Admin routes: `/admin/login`, `/admin/dashboard`, `/admin/products`, `/admin/inventory`, `/admin/customers`, `/admin/customers/:id`
 - The `vercel.json` rewrites handle SPA fallback routing for both entry points.
 - **Never merge admin routes into `main.jsx` or public routes into `admin-main.jsx`.**
 
@@ -113,18 +113,27 @@ npm run dev:admin     # Admin panel at localhost:5174
 - **Always import the client from `src/lib/supabase.js`** — never create a second client instance.
 
 ### Known Tables
-| Table       | Used By                                                    | Operations                            |
-|-------------|-----------------------------------------------------------|---------------------------------------|
-| `products`  | Public Products page, ProductDetails, Admin Products page | SELECT, INSERT, UPDATE, DELETE        |
-| `profiles`  | AdminProtectedRoute (role-based auth check)               | SELECT (role check)                   |
+| Table                 | Used By                                                              | Operations                            |
+|-----------------------|----------------------------------------------------------------------|---------------------------------------|
+| `products`            | Public Products page, ProductDetails, Admin Products, Inventory      | SELECT, INSERT, UPDATE, DELETE (or `archive_product` RPC) |
+| `profiles`            | AdminProtectedRoute, RLS policies, Inventory RPCs                    | SELECT (role check)                   |
+| `inventory_balances`  | InventoryDashboard, InventoryTable (`inventoryService.js`)           | SELECT (admin RLS); mutations via RPC only |
+| `inventory_movements` | StockHistory, ProductInventoryDetailModal (`inventoryService.js`)    | SELECT (admin RLS); append-only via RPC (`UPDATE`/`DELETE` blocked by trigger) |
 
 ### Known Storage Buckets
 | Bucket           | Purpose                                    |
 |------------------|--------------------------------------------|
 | `product-images` | Product catalogue images (WebP, compressed)|
 
-### Products Table Schema (observed from code)
-Columns used in code: `id`, `name`, `description`, `price`, `image_url`, `is_active`, `category`, `created_at`, `updated_at`
+### Products Table Schema (observed from code & migrations)
+Columns used in code: `id`, `name`, `description`, `price`, `purchase_price`, `sku`, `stock_unit`, `image_url`, `is_active`, `archived_at`, `archived_by`, `category`, `created_at`, `updated_at`
+
+### Inventory RPCs & Invariants
+- **`record_inventory_movement(p_product_id, p_movement_type, p_quantity_delta, p_reason, p_client_request_id)`**: `SECURITY DEFINER` admin-only RPC. Enforces idempotency via `pg_advisory_xact_lock` + `UNIQUE (client_request_id)` on `inventory_movements` (same ID + same payload returns existing row; same ID + different payload raises SQLSTATE `23505`). Locks `inventory_balances` `FOR UPDATE`, prevents negative stock, and appends an immutable `inventory_movements` row.
+- **`update_low_stock_threshold(p_product_id, p_low_stock_threshold)`**: `SECURITY DEFINER` admin-only RPC for updating per-product `low_stock_threshold` (`>= 0`).
+- **`archive_product(p_product_id)`**: `SECURITY DEFINER` admin-only RPC to soft-archive a product (`archived_at`, `archived_by`, `is_active = false`). Archived products cannot receive stock movements.
+- **Client-side duplicate prevention**: `StockInModal` and `StockAdjustmentModal` must keep a synchronous `useRef` submission lock (`isSubmittingRef`) and a per-transaction `clientRequestIdRef` (reset when product, quantity/delta, or reason changes).
+- **Missing pricing & empty states**: Nullable `purchase_price` / `price` must remain `null` (never treated as `₹0.00` in valuation/margin). `InventoryDashboard` / `InventoryTable` must distinguish loading, fetch error, no active products (`"No active products available for inventory."` with link to `/admin/products`), and filtered-empty.
 
 ### Database Safety Rules
 1. **Never DROP or ALTER tables** without explicit user confirmation and a rollback plan.
@@ -261,7 +270,21 @@ src/
 │   └── admin/
 │       ├── AdminLogin.jsx
 │       ├── AdminDashboard.jsx
-│       └── AdminProducts.jsx
+│       ├── AdminProducts.jsx
+│       ├── AdminCustomers.jsx
+│       ├── AdminCustomerDetail.jsx
+│       └── inventory/
+│           ├── InventoryDashboard.jsx
+│           ├── InventoryTable.jsx
+│           ├── LowStockSettings.jsx
+│           ├── ProductInventoryDetailModal.jsx
+│           ├── StockAdjustmentModal.jsx
+│           ├── StockHistory.jsx
+│           ├── StockInModal.jsx
+│           ├── CustomSelect.jsx
+│           ├── CustomDatePicker.jsx
+│           ├── inventoryMetrics.js
+│           └── inventoryService.js
 ├── components/
 │   ├── common/              # Shared across all public pages
 │   │   ├── Navbar.jsx

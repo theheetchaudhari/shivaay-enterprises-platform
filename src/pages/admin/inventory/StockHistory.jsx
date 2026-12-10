@@ -10,7 +10,6 @@ import {
   UserCheck,
   ChevronLeft,
   ChevronRight,
-  Calendar,
   X,
 } from 'lucide-react';
 import {
@@ -19,6 +18,8 @@ import {
   fetchAllProductsForFilter,
   getCurrentAdminUser,
 } from './inventoryService';
+import CustomSelect from './CustomSelect';
+import CustomDatePicker from './CustomDatePicker';
 
 function formatDateTime(isoString) {
   if (!isoString) return '—';
@@ -212,79 +213,70 @@ const StockHistory = ({ refreshTrigger = 0 }) => {
 
           {/* Product Filter */}
           <div className="lg:col-span-3">
-            <select
+            <CustomSelect
               id="history-product-filter"
               value={productFilter}
-              onChange={(e) => {
-                setProductFilter(e.target.value);
+              onChange={(val) => {
+                setProductFilter(val);
                 setPage(1);
               }}
-              aria-label="Filter by product"
-              className="w-full h-11 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[12px] px-3.5 text-[13px] font-medium text-[#111827] focus:outline-none focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10"
-            >
-              <option value="">All Products</option>
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.sku}){p.archived_at ? ' [Archived]' : ''}
-                </option>
-              ))}
-            </select>
+              searchable
+              searchPlaceholder="Search product or SKU…"
+              ariaLabel="Filter by product"
+              options={[
+                { value: '', label: 'All Products' },
+                ...products.map((p) => ({
+                  value: p.id,
+                  label: p.name,
+                  sublabel: `${p.sku}${p.archived_at ? ' • Archived' : ''}`,
+                })),
+              ]}
+            />
           </div>
 
           {/* Movement Type Filter */}
           <div className="lg:col-span-2">
-            <select
+            <CustomSelect
               id="history-type-filter"
               value={typeFilter}
-              onChange={(e) => {
-                setTypeFilter(e.target.value);
+              onChange={(val) => {
+                setTypeFilter(val);
                 setPage(1);
               }}
-              aria-label="Filter by movement type"
-              className="w-full h-11 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[12px] px-3.5 text-[13px] font-medium text-[#111827] focus:outline-none focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10"
-            >
-              <option value="">All Types</option>
-              <option value="stock_in">Stock In</option>
-              <option value="adjustment">Adjustment</option>
-            </select>
+              ariaLabel="Filter by movement type"
+              options={[
+                { value: '', label: 'All Types' },
+                { value: 'stock_in', label: 'Stock In' },
+                { value: 'adjustment', label: 'Adjustment' },
+              ]}
+            />
           </div>
 
           {/* Date Range */}
           <div className="grid grid-cols-2 gap-2 md:col-span-2 lg:col-span-3">
-            <div className="relative">
-              <Calendar
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none"
-              />
-              <input
-                id="history-date-from"
-                type="date"
-                value={dateFrom}
-                onChange={(e) => {
-                  setDateFrom(e.target.value);
-                  setPage(1);
-                }}
-                aria-label="From date"
-                className="w-full h-11 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[12px] pl-8 pr-2 text-[12px] text-[#111827] focus:outline-none focus:border-[#0F172A]"
-              />
-            </div>
-            <div className="relative">
-              <Calendar
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none"
-              />
-              <input
-                id="history-date-to"
-                type="date"
-                value={dateTo}
-                onChange={(e) => {
-                  setDateTo(e.target.value);
-                  setPage(1);
-                }}
-                aria-label="To date"
-                className="w-full h-11 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[12px] pl-8 pr-2 text-[12px] text-[#111827] focus:outline-none focus:border-[#0F172A]"
-              />
-            </div>
+            <CustomDatePicker
+              id="history-date-from"
+              value={dateFrom}
+              onChange={(val) => {
+                setDateFrom(val);
+                setPage(1);
+              }}
+              maxDate={dateTo || undefined}
+              placeholder="From date"
+              ariaLabel="From date"
+            />
+            <CustomDatePicker
+              id="history-date-to"
+              value={dateTo}
+              onChange={(val) => {
+                setDateTo(val);
+                setPage(1);
+              }}
+              minDate={dateFrom || undefined}
+              placeholder="To date"
+              ariaLabel="To date"
+              align="right"
+            />
           </div>
         </div>
 
