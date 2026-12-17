@@ -1,5 +1,18 @@
 export const PAYMENT_METHODS = ['Cash', 'UPI', 'Bank Transfer', 'Cheque', 'Other'];
 
+export const FONT_FAMILY_OPTIONS = [
+  { value: 'manrope', label: 'Manrope (Modern Sans)', css: "'Manrope', sans-serif" },
+  { value: 'space_grotesk', label: 'Space Grotesk (Geometric)', css: "'Space Grotesk', sans-serif" },
+  { value: 'classic_serif', label: 'Classic Serif (Editorial)', css: "Georgia, 'Times New Roman', serif" },
+  { value: 'system_sans', label: 'System Sans (Clean Neutral)', css: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
+];
+
+export const POSITION_OPTIONS = [
+  { value: 'left', label: 'Left' },
+  { value: 'center', label: 'Center' },
+  { value: 'right', label: 'Right' },
+];
+
 export const WATERMARK_POSITIONS = [
   { value: 'center', label: 'Center' },
   { value: 'diagonal', label: 'Center Diagonal (-30°)' },

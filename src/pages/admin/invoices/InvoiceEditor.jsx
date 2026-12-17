@@ -382,12 +382,20 @@ const InvoiceEditor = () => {
       if (!Number.isFinite(priceNum) || priceNum < 0) {
         return `Enter a valid unit price for "${l.product_name_snapshot}".`;
       }
-      if (l.discount_type === 'percent' && Number(l.discount_value) > 100) {
+      const lineDiscNum = Number(l.discount_value || 0);
+      if (l.discount_type !== 'none' && (!Number.isFinite(lineDiscNum) || lineDiscNum < 0)) {
+        return `Discount value cannot be negative on line #${i + 1}.`;
+      }
+      if (l.discount_type === 'percent' && lineDiscNum > 100) {
         return `Discount percentage cannot exceed 100% on line #${i + 1}.`;
       }
     }
 
-    if (overallDiscountType === 'percent' && Number(overallDiscountValue) > 100) {
+    const overallDiscNum = Number(overallDiscountValue || 0);
+    if (overallDiscountType !== 'none' && (!Number.isFinite(overallDiscNum) || overallDiscNum < 0)) {
+      return 'Overall discount value cannot be negative.';
+    }
+    if (overallDiscountType === 'percent' && overallDiscNum > 100) {
       return 'Overall discount percentage cannot exceed 100%.';
     }
 

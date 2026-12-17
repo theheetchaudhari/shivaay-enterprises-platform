@@ -125,8 +125,11 @@ export async function saveInvoiceTheme(theme) {
     text_color: theme.text_color || '#111827',
     muted_color: theme.muted_color || '#64748B',
     surface_color: theme.surface_color || '#F8FAFC',
+    font_family: theme.font_family || 'manrope',
     logo_url: theme.logo_url || null,
+    logo_position: theme.logo_position || 'left',
     signature_url: theme.signature_url || null,
+    signature_position: theme.signature_position || 'right',
     signature_label: String(theme.signature_label || 'Authorised Signatory').trim(),
     background_image_url: theme.background_image_url || null,
     background_opacity: Number(theme.background_opacity ?? 0.08),
@@ -274,7 +277,7 @@ export async function fetchSavedCustomersForAutofill() {
       .limit(200),
     supabase
       .from('customers')
-      .select('id, full_name, email, phone, customer_addresses(address_line, area, city, pincode)')
+      .select('id, full_name, email, phone, customer_addresses(address_line_1, address_line_2, area, city, state, pincode)')
       .order('created_at', { ascending: false })
       .limit(200),
   ]);
@@ -297,7 +300,9 @@ export async function fetchSavedCustomersForAutofill() {
         ? c.customer_addresses[0]
         : c.customer_addresses;
       const formattedAddr = addr
-        ? [addr.address_line, addr.area, addr.city, addr.pincode].filter(Boolean).join(', ')
+        ? [addr.address_line_1, addr.address_line_2, addr.area, addr.city, addr.state, addr.pincode]
+            .filter(Boolean)
+            .join(', ')
         : '';
       return {
         key: `reg-${c.id}`,

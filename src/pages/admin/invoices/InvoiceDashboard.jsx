@@ -512,7 +512,7 @@ const InvoiceDashboard = () => {
 
         {/* Status Chips + Refresh */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#F1F5F9]">
-          <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex flex-wrap items-center gap-1.5">
             {[
               { key: 'all', label: 'All', count: metrics.totalInvoices },
               { key: 'issued', label: 'Issued', count: metrics.issuedCount },

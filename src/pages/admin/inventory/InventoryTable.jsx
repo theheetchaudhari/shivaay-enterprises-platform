@@ -101,23 +101,23 @@ function InventoryTableRow({
       className="hover:bg-[#F8FAFC] transition-colors border-b border-[#F1F5F9] last:border-b-0"
     >
       {/* Product Name & SKU */}
-      <td className="px-5 py-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <td className="px-3.5 py-3.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <ProductThumb src={item.image_url} name={item.name} />
           <div className="min-w-0">
             <button
               type="button"
               onClick={() => onViewDetail(item)}
-              className="text-left text-[14px] font-semibold text-[#0F172A] hover:text-[#DC2626] transition-colors truncate max-w-[220px] block"
+              className="text-left text-[13px] font-semibold text-[#0F172A] hover:text-[#DC2626] transition-colors truncate max-w-[180px] block"
             >
               {item.name}
             </button>
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-              <span className="inline-block font-mono text-[11px] font-semibold text-[#334155] bg-[#F1F5F9] border border-[#E2E8F0] px-2 py-0.5 rounded-[6px] whitespace-nowrap">
+              <span className="inline-block font-mono text-[11px] font-semibold text-[#334155] bg-[#F1F5F9] border border-[#E2E8F0] px-1.5 py-0.5 rounded-[6px] whitespace-nowrap">
                 {item.sku}
               </span>
               {!item.is_active && (
-                <span className="inline-block text-[11px] font-medium text-[#6B7280] bg-[#F1F5F9] px-2 py-0.5 rounded-full">
+                <span className="inline-block text-[11px] font-medium text-[#6B7280] bg-[#F1F5F9] px-1.5 py-0.5 rounded-full">
                   Inactive
                 </span>
               )}
@@ -127,7 +127,7 @@ function InventoryTableRow({
       </td>
 
       {/* Stock & Threshold */}
-      <td className="px-4 py-4">
+      <td className="px-3 py-3.5">
         <div className="flex flex-col gap-1">
           <div className="whitespace-nowrap">
             <span className="text-[15px] font-bold text-[#0F172A] tabular-nums">
@@ -150,65 +150,65 @@ function InventoryTableRow({
       </td>
 
       {/* Unit Prices (Purchase / Selling) */}
-      <td className="px-4 py-4">
+      <td className="px-3 py-3.5">
         <div className="space-y-1">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-[#64748B] w-7">Buy:</span>
+          <div className="flex items-center gap-1">
+            <span className="text-[11px] text-[#64748B] w-6">Buy:</span>
             <PriceDisplay value={item.purchase_price} suffix={`/${item.stock_unit}`} />
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-[#64748B] w-7">Sell:</span>
+          <div className="flex items-center gap-1">
+            <span className="text-[11px] text-[#64748B] w-6">Sell:</span>
             <PriceDisplay value={item.price} suffix={`/${item.stock_unit}`} />
           </div>
         </div>
       </td>
 
       {/* Stock Purchase Value */}
-      <td className="px-4 py-4">
+      <td className="px-3 py-3.5">
         <ValueDisplay value={item.stockPurchaseValue} />
       </td>
 
       {/* Potential Sales Value */}
-      <td className="px-4 py-4">
+      <td className="px-3 py-3.5">
         <ValueDisplay value={item.potentialSalesValue} />
       </td>
 
       {/* Stock Status */}
-      <td className="px-4 py-4">
+      <td className="px-3 py-3.5">
         <StockStatusBadge status={item.stockStatus} />
       </td>
 
       {/* Actions */}
-      <td className="px-5 py-4">
-        <div className="flex items-center justify-end gap-1.5">
+      <td className="px-3.5 py-3.5">
+        <div className="flex items-center justify-end gap-1">
           <button
             id={`stock-detail-btn-${item.id}`}
             type="button"
             onClick={() => onViewDetail(item)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] text-[12px] font-semibold bg-white text-[#374151] border border-[#E5E7EB] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-[8px] text-[11px] font-semibold bg-white text-[#374151] border border-[#E5E7EB] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
             aria-label={`View details for ${item.name}`}
           >
-            <Eye size={13} />
+            <Eye size={12} />
             Details
           </button>
           <button
             id={`stock-in-btn-${item.id}`}
             type="button"
             onClick={() => onStockIn(item)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] text-[12px] font-semibold bg-[#0F172A] text-white hover:bg-[#1e293b] transition-colors shadow-2xs"
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-[8px] text-[11px] font-semibold bg-[#0F172A] text-white hover:bg-[#1e293b] transition-colors shadow-2xs"
             aria-label={`Add stock for ${item.name}`}
           >
-            <Plus size={13} />
+            <Plus size={12} />
             Add
           </button>
           <button
             id={`stock-adjust-btn-${item.id}`}
             type="button"
             onClick={() => onAdjust(item)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] text-[12px] font-semibold bg-white text-[#374151] border border-[#E5E7EB] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-[8px] text-[11px] font-semibold bg-white text-[#374151] border border-[#E5E7EB] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
             aria-label={`Adjust stock for ${item.name}`}
           >
-            <SlidersHorizontal size={13} />
+            <SlidersHorizontal size={12} />
             Adjust
           </button>
         </div>
@@ -471,25 +471,25 @@ const InventoryTable = ({
           <table id="inventory-table" className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#F8FAFC] border-b border-[#E5E7EB]">
-                <th className="px-5 py-3.5 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <th className="px-3.5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   Product &amp; SKU
                 </th>
-                <th className="px-4 py-3.5 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   Stock &amp; Min
                 </th>
-                <th className="px-4 py-3.5 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   Unit Prices
                 </th>
-                <th className="px-4 py-3.5 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   Purchase Value
                 </th>
-                <th className="px-4 py-3.5 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   Potential Sales
                 </th>
-                <th className="px-4 py-3.5 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   Status
                 </th>
-                <th className="px-5 py-3.5 text-[12px] font-semibold uppercase tracking-wider text-[#64748B] text-right">
+                <th className="px-3.5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] text-right">
                   Actions
                 </th>
               </tr>

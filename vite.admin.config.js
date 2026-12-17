@@ -19,13 +19,20 @@ const renameAdminHtml = {
   },
 }
 
-// Dev-only plugin: rewrites '/' → '/admin.html' so the dev server
-// serves the admin entry point instead of the default index.html.
+// Dev-only plugin: rewrites '/' and '/admin*' HTML navigation requests to '/admin.html'
+// so direct deep-linking and browser reloads work identically to Vercel production rewrites.
 const adminDevEntry = {
   name: 'admin-dev-entry',
   configureServer(server) {
     server.middlewares.use((req, _res, next) => {
-      if (req.url === '/' || req.url === '') {
+      const urlPath = (req.url || '').split('?')[0]
+      const isHtmlAccept = (req.headers.accept || '').includes('text/html')
+      const hasFileExtension = /\.[a-z0-9]+$/i.test(urlPath)
+      if (
+        urlPath === '/' ||
+        urlPath === '' ||
+        (urlPath.startsWith('/admin') && !hasFileExtension && (isHtmlAccept || !req.headers.accept))
+      ) {
         req.url = '/admin.html'
       }
       next()

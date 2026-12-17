@@ -19,6 +19,8 @@ import InvoiceA4Preview from './InvoiceA4Preview';
 import {
   TEMPLATE_PRESETS,
   WATERMARK_POSITIONS,
+  FONT_FAMILY_OPTIONS,
+  POSITION_OPTIONS,
   getTodayISODate,
 } from './invoiceCalculations';
 import {
@@ -287,8 +289,11 @@ const InvoiceDesignStudio = () => {
       text_color: '#111827',
       muted_color: '#64748B',
       surface_color: '#F8FAFC',
+      font_family: draftTheme?.font_family || 'manrope',
       logo_url: draftTheme?.logo_url || null,
+      logo_position: draftTheme?.logo_position || 'left',
       signature_url: draftTheme?.signature_url || null,
+      signature_position: draftTheme?.signature_position || 'right',
       signature_label: draftTheme?.signature_label || 'Authorised Signatory',
       background_image_url: null,
       background_opacity: 0.08,
@@ -627,11 +632,11 @@ const InvoiceDesignStudio = () => {
 
             {draftTheme && (
               <>
-                {/* Brand Colors */}
-                <div className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 sm:p-5 shadow-sm space-y-3">
+                {/* Brand Colors & Typography */}
+                <div className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 sm:p-5 shadow-sm space-y-4">
                   <p className="text-[12px] font-bold uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
                     <Palette size={13} />
-                    Brand Colors
+                    Brand Colors &amp; Typography
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <ColorPickerField
@@ -652,6 +657,29 @@ const InvoiceDesignStudio = () => {
                       value={draftTheme.surface_color}
                       onChange={(val) => setDraftTheme((p) => ({ ...p, surface_color: val }))}
                     />
+                    <ColorPickerField
+                      id="color-text"
+                      label="Body Text"
+                      value={draftTheme.text_color}
+                      onChange={(val) => setDraftTheme((p) => ({ ...p, text_color: val }))}
+                    />
+                    <ColorPickerField
+                      id="color-muted"
+                      label="Muted Text"
+                      value={draftTheme.muted_color}
+                      onChange={(val) => setDraftTheme((p) => ({ ...p, muted_color: val }))}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[12px] font-semibold text-[#374151] mb-1">
+                      Invoice Font Family
+                    </label>
+                    <CustomSelect
+                      id="studio-font-family"
+                      value={draftTheme.font_family || 'manrope'}
+                      onChange={(val) => setDraftTheme((p) => ({ ...p, font_family: val }))}
+                      options={FONT_FAMILY_OPTIONS.map((f) => ({ value: f.value, label: f.label }))}
+                    />
                   </div>
                 </div>
 
@@ -670,6 +698,29 @@ const InvoiceDesignStudio = () => {
                     onClear={() => setDraftTheme((p) => ({ ...p, logo_url: null }))}
                   />
 
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                      Logo Alignment
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {POSITION_OPTIONS.map((pos) => (
+                        <button
+                          key={pos.value}
+                          id={`studio-logo-pos-${pos.value}`}
+                          type="button"
+                          onClick={() => setDraftTheme((p) => ({ ...p, logo_position: pos.value }))}
+                          className={`h-9 rounded-[9px] border text-[12px] font-semibold transition-all ${
+                            (draftTheme.logo_position || 'left') === pos.value
+                              ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                              : 'bg-[#F8FAFC] text-[#374151] border-[#E5E7EB] hover:bg-[#F1F5F9]'
+                          }`}
+                        >
+                          {pos.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <AssetUploader
                     id="upload-signature"
                     label="Authorised Signature"
@@ -679,6 +730,31 @@ const InvoiceDesignStudio = () => {
                     onClear={() => setDraftTheme((p) => ({ ...p, signature_url: null }))}
                     hint="Transparent PNG recommended for clean placement."
                   />
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                      Signature Alignment
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {POSITION_OPTIONS.map((pos) => (
+                        <button
+                          key={pos.value}
+                          id={`studio-sig-pos-${pos.value}`}
+                          type="button"
+                          onClick={() =>
+                            setDraftTheme((p) => ({ ...p, signature_position: pos.value }))
+                          }
+                          className={`h-9 rounded-[9px] border text-[12px] font-semibold transition-all ${
+                            (draftTheme.signature_position || 'right') === pos.value
+                              ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                              : 'bg-[#F8FAFC] text-[#374151] border-[#E5E7EB] hover:bg-[#F1F5F9]'
+                          }`}
+                        >
+                          {pos.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
                   <div>
                     <label

@@ -506,8 +506,8 @@ const InventoryDashboard = () => {
               </button>
             </div>
 
-            {/* Compact Status Filter Chips (single scrollable row on mobile) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto sm:flex-wrap pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {/* Compact Status Filter Chips (wrap cleanly on mobile without clipping) */}
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5">
               {statusChips.map((chip) => {
                 const isActive = statusFilter === chip.key;
                 return (

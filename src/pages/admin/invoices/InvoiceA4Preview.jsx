@@ -1,11 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  FONT_FAMILY_OPTIONS,
   formatINR,
   formatDateIN,
   formatBusinessAddress,
 } from './invoiceCalculations';
 
 const A4_PIXEL_WIDTH = 794; // 210mm at 96dpi
+
+function SafeImage({ src, alt = '', className = '', style, fallback = null, ariaHidden = false }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+  if (!src || failedSrc === src) return fallback;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      aria-hidden={ariaHidden || undefined}
+      onError={() => setFailedSrc(src)}
+      className={className}
+      style={style}
+    />
+  );
+}
 
 function getWatermarkPlacementStyle(position, size) {
   const px = Number(size || 260);
@@ -48,21 +64,6 @@ function getWatermarkPlacementStyle(position, size) {
 }
 
 function BusinessLogo({ logoUrl, name, primaryColor, inverted = false }) {
-  const [imgErr, setImgErr] = useState(false);
-
-  if (logoUrl && !imgErr) {
-    return (
-      <img
-        src={logoUrl}
-        alt={name || 'Business Logo'}
-        onError={() => setImgErr(true)}
-        className={`h-14 w-auto max-w-[160px] object-contain ${
-          inverted ? 'bg-white/95 p-1.5 rounded-[8px]' : ''
-        }`}
-      />
-    );
-  }
-
   const initials = (name || 'SE')
     .split(/\s+/)
     .map((w) => w[0])
@@ -70,7 +71,7 @@ function BusinessLogo({ logoUrl, name, primaryColor, inverted = false }) {
     .join('')
     .toUpperCase();
 
-  return (
+  const fallbackEl = (
     <div
       className="w-12 h-12 rounded-[10px] flex items-center justify-center font-heading font-bold text-[18px] tracking-tight shrink-0"
       style={{
@@ -80,6 +81,17 @@ function BusinessLogo({ logoUrl, name, primaryColor, inverted = false }) {
     >
       {initials}
     </div>
+  );
+
+  return (
+    <SafeImage
+      src={logoUrl}
+      alt={name || 'Business Logo'}
+      className={`h-14 w-auto max-w-[160px] object-contain shrink-0 ${
+        inverted ? 'bg-white/95 p-1.5 rounded-[8px]' : ''
+      }`}
+      fallback={fallbackEl}
+    />
   );
 }
 
@@ -132,6 +144,11 @@ const InvoiceA4Preview = ({
   const textColor = th.text_color || '#111827';
   const mutedColor = th.muted_color || '#64748B';
   const surfaceColor = th.surface_color || '#F8FAFC';
+  const fontOption =
+    FONT_FAMILY_OPTIONS.find((f) => f.value === (th.font_family || 'manrope')) ||
+    FONT_FAMILY_OPTIONS[0];
+  const logoPosition = th.logo_position || 'left';
+  const signaturePosition = th.signature_position || 'right';
 
   const headerText = th.header_text || 'COMMERCIAL SALE INVOICE';
   const footerText = th.footer_text || biz.default_footer || 'Thank you for your business.';
@@ -190,15 +207,15 @@ const InvoiceA4Preview = ({
             width: '210mm',
             minHeight: '297mm',
             color: textColor,
-            fontFamily: "'Manrope', sans-serif",
+            fontFamily: fontOption.css,
           }}
         >
           {/* Optional Background Image Layer */}
           {th.background_image_url && (
-            <img
+            <SafeImage
               src={th.background_image_url}
               alt=""
-              aria-hidden="true"
+              ariaHidden
               className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
               style={{ opacity: Number(th.background_opacity ?? 0.08), zIndex: 0 }}
             />
@@ -206,10 +223,10 @@ const InvoiceA4Preview = ({
 
           {/* Optional Faded Watermark Logo Layer */}
           {th.watermark_logo_url && (
-            <img
+            <SafeImage
               src={th.watermark_logo_url}
               alt=""
-              aria-hidden="true"
+              ariaHidden
               style={{
                 ...getWatermarkPlacementStyle(
                   th.watermark_position || 'center',
@@ -246,37 +263,66 @@ const InvoiceA4Preview = ({
             {/* ─── HEADER ─────────────────────────────────────────────── */}
             {isModern ? (
               <div className="px-10 pt-9 pb-6 border-b border-[#E5E7EB]">
-                <div className="h-1.5 w-20 rounded-full mb-5" style={{ backgroundColor: accentColor }} />
-                <div className="flex items-start justify-between gap-6">
-                  <div className="flex items-start gap-4">
+                <div
+                  className={`h-1.5 w-20 rounded-full mb-5 ${
+                    logoPosition === 'center' ? 'mx-auto' : ''
+                  }`}
+                  style={{ backgroundColor: accentColor }}
+                />
+                <div
+                  className={`flex gap-6 ${
+                    logoPosition === 'center'
+                      ? 'flex-col items-center text-center'
+                      : logoPosition === 'right'
+                      ? 'flex-row-reverse items-start justify-between'
+                      : 'items-start justify-between'
+                  }`}
+                >
+                  <div
+                    className={`flex gap-4 ${
+                      logoPosition === 'center'
+                        ? 'flex-col items-center'
+                        : logoPosition === 'right'
+                        ? 'flex-row-reverse items-start text-right'
+                        : 'items-start'
+                    }`}
+                  >
                     <BusinessLogo
                       logoUrl={th.logo_url}
                       name={biz.name}
                       primaryColor={primaryColor}
                     />
-                    <div>
+                    <div className="min-w-0">
                       <h2
-                        className="text-[22px] font-heading font-bold leading-tight"
+                        className="text-[22px] font-heading font-bold leading-tight break-words"
                         style={{ color: primaryColor }}
                       >
                         {biz.legal_name || biz.name || 'Shivaay Enterprise'}
                       </h2>
                       {biz.tagline && (
-                        <p className="text-[11px] font-medium mt-0.5" style={{ color: mutedColor }}>
+                        <p className="text-[11px] font-medium mt-0.5 break-words" style={{ color: mutedColor }}>
                           {biz.tagline}
                         </p>
                       )}
                       {addressText && (
-                        <p className="text-[11px] mt-1.5 max-w-[340px]" style={{ color: mutedColor }}>
+                        <p className="text-[11px] mt-1.5 max-w-[340px] break-words" style={{ color: mutedColor }}>
                           {addressText}
                         </p>
                       )}
-                      <p className="text-[11px] mt-0.5" style={{ color: mutedColor }}>
+                      <p className="text-[11px] mt-0.5 break-words" style={{ color: mutedColor }}>
                         {[biz.phone, biz.email, biz.website].filter(Boolean).join(' • ')}
                       </p>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
+                  <div
+                    className={`shrink-0 ${
+                      logoPosition === 'center'
+                        ? 'text-center'
+                        : logoPosition === 'right'
+                        ? 'text-left'
+                        : 'text-right'
+                    }`}
+                  >
                     <p
                       className="text-[11px] font-bold uppercase tracking-[0.18em]"
                       style={{ color: accentColor }}
@@ -309,33 +355,57 @@ const InvoiceA4Preview = ({
                     {invoice?.invoice_number || 'DRAFT PREVIEW'}
                   </span>
                 </div>
-                <div className="flex items-start justify-between gap-6">
-                  <div className="flex items-center gap-4">
+                <div
+                  className={`flex gap-6 ${
+                    logoPosition === 'center'
+                      ? 'flex-col items-center text-center'
+                      : logoPosition === 'right'
+                      ? 'flex-row-reverse items-start justify-between'
+                      : 'items-start justify-between'
+                  }`}
+                >
+                  <div
+                    className={`flex gap-4 ${
+                      logoPosition === 'center'
+                        ? 'flex-col items-center'
+                        : logoPosition === 'right'
+                        ? 'flex-row-reverse items-center text-right'
+                        : 'items-center'
+                    }`}
+                  >
                     <BusinessLogo
                       logoUrl={th.logo_url}
                       name={biz.name}
                       primaryColor={primaryColor}
                     />
-                    <div>
-                      <h2 className="text-[22px] font-heading font-extrabold uppercase tracking-tight">
+                    <div className="min-w-0">
+                      <h2 className="text-[22px] font-heading font-extrabold uppercase tracking-tight break-words">
                         {biz.legal_name || biz.name}
                       </h2>
                       {biz.tagline && (
-                        <p className="text-[11px] font-semibold" style={{ color: mutedColor }}>
+                        <p className="text-[11px] font-semibold break-words" style={{ color: mutedColor }}>
                           {biz.tagline}
                         </p>
                       )}
                       {addressText && (
-                        <p className="text-[11px] mt-1" style={{ color: mutedColor }}>
+                        <p className="text-[11px] mt-1 break-words" style={{ color: mutedColor }}>
                           {addressText}
                         </p>
                       )}
-                      <p className="text-[11px]" style={{ color: mutedColor }}>
+                      <p className="text-[11px] break-words" style={{ color: mutedColor }}>
                         {[biz.phone, biz.email].filter(Boolean).join(' • ')}
                       </p>
                     </div>
                   </div>
-                  <div className="text-right text-[11px] space-y-1 shrink-0">
+                  <div
+                    className={`text-[11px] space-y-1 shrink-0 ${
+                      logoPosition === 'center'
+                        ? 'text-center'
+                        : logoPosition === 'right'
+                        ? 'text-left'
+                        : 'text-right'
+                    }`}
+                  >
                     <span
                       className="inline-block px-2.5 py-1 rounded-[6px] font-bold uppercase tracking-wider text-white"
                       style={{ backgroundColor: accentColor }}
@@ -356,33 +426,57 @@ const InvoiceA4Preview = ({
                 className="px-10 py-7 text-white"
                 style={{ backgroundColor: primaryColor }}
               >
-                <div className="flex items-start justify-between gap-6">
-                  <div className="flex items-start gap-4">
+                <div
+                  className={`flex gap-6 ${
+                    logoPosition === 'center'
+                      ? 'flex-col items-center text-center'
+                      : logoPosition === 'right'
+                      ? 'flex-row-reverse items-start justify-between'
+                      : 'items-start justify-between'
+                  }`}
+                >
+                  <div
+                    className={`flex gap-4 ${
+                      logoPosition === 'center'
+                        ? 'flex-col items-center'
+                        : logoPosition === 'right'
+                        ? 'flex-row-reverse items-start text-right'
+                        : 'items-start'
+                    }`}
+                  >
                     <BusinessLogo
                       logoUrl={th.logo_url}
                       name={biz.name}
                       primaryColor={primaryColor}
                       inverted
                     />
-                    <div>
-                      <h2 className="text-[22px] font-heading font-bold leading-tight text-white">
+                    <div className="min-w-0">
+                      <h2 className="text-[22px] font-heading font-bold leading-tight text-white break-words">
                         {biz.legal_name || biz.name || 'Shivaay Enterprise'}
                       </h2>
                       {biz.tagline && (
-                        <p className="text-[11px] text-white/75 mt-0.5">{biz.tagline}</p>
+                        <p className="text-[11px] text-white/75 mt-0.5 break-words">{biz.tagline}</p>
                       )}
                       {addressText && (
-                        <p className="text-[11px] text-white/80 mt-1.5 max-w-[360px]">
+                        <p className="text-[11px] text-white/80 mt-1.5 max-w-[360px] break-words">
                           {addressText}
                         </p>
                       )}
-                      <p className="text-[11px] text-white/80 mt-0.5">
+                      <p className="text-[11px] text-white/80 mt-0.5 break-words">
                         {[biz.phone, biz.email, biz.website].filter(Boolean).join(' • ')}
                       </p>
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
+                  <div
+                    className={`shrink-0 ${
+                      logoPosition === 'center'
+                        ? 'text-center'
+                        : logoPosition === 'right'
+                        ? 'text-left'
+                        : 'text-right'
+                    }`}
+                  >
                     <span
                       className="inline-block px-3 py-1 rounded-[6px] text-[10px] font-bold uppercase tracking-[0.16em] text-white"
                       style={{ backgroundColor: accentColor }}
@@ -416,7 +510,7 @@ const InvoiceA4Preview = ({
                 >
                   Billed To
                 </p>
-                <p className="text-[14px] font-bold" style={{ color: primaryColor }}>
+                <p className="text-[14px] font-bold break-words [overflow-wrap:anywhere]" style={{ color: primaryColor }}>
                   {invoice?.customer_name || 'Walk-in Customer'}
                 </p>
                 {invoice?.is_walk_in && (
@@ -425,17 +519,17 @@ const InvoiceA4Preview = ({
                   </span>
                 )}
                 {invoice?.customer_phone && (
-                  <p className="text-[12px] mt-1" style={{ color: mutedColor }}>
+                  <p className="text-[12px] mt-1 break-words" style={{ color: mutedColor }}>
                     Phone: <span className="font-medium text-[#111827]">{invoice.customer_phone}</span>
                   </p>
                 )}
                 {invoice?.customer_email && (
-                  <p className="text-[12px]" style={{ color: mutedColor }}>
+                  <p className="text-[12px] break-words [overflow-wrap:anywhere]" style={{ color: mutedColor }}>
                     Email: {invoice.customer_email}
                   </p>
                 )}
                 {invoice?.customer_address && (
-                  <p className="text-[11px] mt-1 leading-relaxed" style={{ color: mutedColor }}>
+                  <p className="text-[11px] mt-1 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]" style={{ color: mutedColor }}>
                     {invoice.customer_address}
                   </p>
                 )}
@@ -537,8 +631,10 @@ const InvoiceA4Preview = ({
                           <td className="py-2.5 px-3 tabular-nums" style={{ color: mutedColor }}>
                             {idx + 1}
                           </td>
-                          <td className="py-2.5 px-3">
-                            <p className="font-semibold text-[12px]">{item.product_name_snapshot}</p>
+                          <td className="py-2.5 px-3 max-w-[260px]">
+                            <p className="font-semibold text-[12px] break-words [overflow-wrap:anywhere]">
+                              {item.product_name_snapshot}
+                            </p>
                             {item.master_unit_price !== null &&
                               item.master_unit_price !== undefined &&
                               Number(item.unit_price) !== Number(item.master_unit_price) && (
@@ -575,185 +671,200 @@ const InvoiceA4Preview = ({
               </table>
             </div>
 
-            {/* ─── TOTALS, PAYMENT SUMMARY, BANK & SIGNATURE ──────────── */}
-            <div className="invoice-avoid-break px-10 pb-6 grid grid-cols-12 gap-6 items-start">
-              {/* Left: Bank, UPI, Notes, Terms */}
-              <div className="col-span-7 space-y-3 text-[11px]">
-                {(hasBankInfo || hasUpiInfo) && (
-                  <div
-                    className="rounded-[10px] p-3.5 border border-[#E5E7EB]"
-                    style={{ backgroundColor: surfaceColor }}
-                  >
-                    <p
-                      className="text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5"
-                      style={{ color: primaryColor }}
+            {/* ─── TOTALS, PAYMENT SUMMARY, BANK, SIGNATURE & FOOTER ──── */}
+            <div className="invoice-avoid-break">
+              <div className="px-10 pb-4 grid grid-cols-12 gap-6 items-start">
+                {/* Left: Bank, UPI, Notes, Terms */}
+                <div className="col-span-7 space-y-3 text-[11px]">
+                  {(hasBankInfo || hasUpiInfo) && (
+                    <div
+                      className="rounded-[10px] p-3.5 border border-[#E5E7EB]"
+                      style={{ backgroundColor: surfaceColor }}
                     >
-                      Payment Instructions
-                    </p>
-                    {hasBankInfo && (
-                      <div className="space-y-0.5" style={{ color: mutedColor }}>
-                        {biz.bank_account_name && (
-                          <p>
-                            A/c Name: <span className="font-semibold text-[#111827]">{biz.bank_account_name}</span>
-                          </p>
-                        )}
-                        {biz.bank_name && (
-                          <p>
-                            Bank: <span className="font-semibold text-[#111827]">{biz.bank_name}</span>
-                          </p>
-                        )}
-                        {biz.bank_account_number && (
-                          <p>
-                            A/c No:{' '}
-                            <span className="font-mono font-semibold text-[#111827]">
-                              {biz.bank_account_number}
-                            </span>
-                            {biz.bank_ifsc && (
-                              <>
-                                {' • '}IFSC:{' '}
-                                <span className="font-mono font-semibold text-[#111827]">
-                                  {biz.bank_ifsc}
-                                </span>
-                              </>
-                            )}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                    {hasUpiInfo && (
-                      <p className="mt-1" style={{ color: mutedColor }}>
-                        UPI ID:{' '}
-                        <span className="font-mono font-semibold text-[#111827]">{biz.upi_id}</span>
+                      <p
+                        className="text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5"
+                        style={{ color: primaryColor }}
+                      >
+                        Payment Instructions
                       </p>
-                    )}
-                  </div>
-                )}
-
-                {invoice?.notes && (
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: primaryColor }}>
-                      Notes
-                    </p>
-                    <p className="mt-0.5 whitespace-pre-line leading-relaxed" style={{ color: mutedColor }}>
-                      {invoice.notes}
-                    </p>
-                  </div>
-                )}
-
-                {termsText && (
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: primaryColor }}>
-                      Terms &amp; Conditions
-                    </p>
-                    <p className="mt-0.5 whitespace-pre-line leading-relaxed" style={{ color: mutedColor }}>
-                      {termsText}
-                    </p>
-                  </div>
-                )}
-
-                {isCancelled && invoice?.cancellation_reason && (
-                  <div className="rounded-[8px] bg-[#FEF2F2] border border-[#FECACA] p-2.5 text-[#991B1B]">
-                    <p className="text-[10px] font-bold uppercase tracking-wider">Cancellation Reason</p>
-                    <p className="text-[11px] mt-0.5">{invoice.cancellation_reason}</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Right: Totals Box + Signatory */}
-              <div className="col-span-5 space-y-5">
-                <div
-                  className="rounded-[10px] p-4 border border-[#E5E7EB] space-y-2 text-[12px]"
-                  style={{ backgroundColor: surfaceColor }}
-                >
-                  <div className="flex items-center justify-between">
-                    <span style={{ color: mutedColor }}>Items Gross</span>
-                    <span className="tabular-nums font-medium">{formatINR(grossAmount)}</span>
-                  </div>
-                  {itemDiscountTotal > 0 && (
-                    <div className="flex items-center justify-between text-[#16A34A]">
-                      <span>Item Discounts</span>
-                      <span className="tabular-nums font-medium">-{formatINR(itemDiscountTotal)}</span>
+                      {hasBankInfo && (
+                        <div className="space-y-0.5" style={{ color: mutedColor }}>
+                          {biz.bank_account_name && (
+                            <p>
+                              A/c Name: <span className="font-semibold text-[#111827]">{biz.bank_account_name}</span>
+                            </p>
+                          )}
+                          {biz.bank_name && (
+                            <p>
+                              Bank: <span className="font-semibold text-[#111827]">{biz.bank_name}</span>
+                            </p>
+                          )}
+                          {biz.bank_account_number && (
+                            <p>
+                              A/c No:{' '}
+                              <span className="font-mono font-semibold text-[#111827]">
+                                {biz.bank_account_number}
+                              </span>
+                              {biz.bank_ifsc && (
+                                <>
+                                  {' • '}IFSC:{' '}
+                                  <span className="font-mono font-semibold text-[#111827]">
+                                    {biz.bank_ifsc}
+                                  </span>
+                                </>
+                              )}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                      {hasUpiInfo && (
+                        <p className="mt-1" style={{ color: mutedColor }}>
+                          UPI ID:{' '}
+                          <span className="font-mono font-semibold text-[#111827]">{biz.upi_id}</span>
+                        </p>
+                      )}
                     </div>
                   )}
-                  <div className="flex items-center justify-between pt-1.5 border-t border-[#E5E7EB]">
-                    <span style={{ color: mutedColor }}>Subtotal</span>
-                    <span className="tabular-nums font-semibold">{formatINR(subtotal)}</span>
-                  </div>
-                  {overallDiscountAmount > 0 && (
-                    <div className="flex items-center justify-between text-[#16A34A]">
-                      <span>
-                        Overall Discount
-                        {invoice?.overall_discount_type === 'percent'
-                          ? ` (${Number(invoice.overall_discount_value)}%)`
-                          : ''}
-                      </span>
-                      <span className="tabular-nums font-medium">
-                        -{formatINR(overallDiscountAmount)}
-                      </span>
+
+                  {invoice?.notes && (
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: primaryColor }}>
+                        Notes
+                      </p>
+                      <p className="mt-0.5 whitespace-pre-line break-words [overflow-wrap:anywhere] leading-relaxed" style={{ color: mutedColor }}>
+                        {invoice.notes}
+                      </p>
                     </div>
                   )}
-                  <div className="flex items-center justify-between">
-                    <span style={{ color: mutedColor }}>GST / Tax</span>
-                    <span className="tabular-nums text-[11px]" style={{ color: mutedColor }}>
-                      ₹0.00 (Not Applicable)
-                    </span>
-                  </div>
-                  <div
-                    className="flex items-center justify-between pt-2 border-t-2 text-[15px] font-heading font-bold"
-                    style={{ borderColor: primaryColor, color: primaryColor }}
-                  >
-                    <span>Total Amount</span>
-                    <span className="tabular-nums">{formatINR(totalAmount)}</span>
-                  </div>
-                  <div className="flex items-center justify-between pt-1 text-[11px]">
-                    <span style={{ color: mutedColor }}>Amount Received</span>
-                    <span className="tabular-nums font-semibold text-[#16A34A]">
-                      {formatINR(amountReceived)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-[12px] font-bold">
-                    <span style={{ color: accentColor }}>Balance Due</span>
-                    <span className="tabular-nums" style={{ color: accentColor }}>
-                      {formatINR(outstandingAmount)}
-                    </span>
-                  </div>
+
+                  {termsText && (
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: primaryColor }}>
+                        Terms &amp; Conditions
+                      </p>
+                      <p className="mt-0.5 whitespace-pre-line break-words [overflow-wrap:anywhere] leading-relaxed" style={{ color: mutedColor }}>
+                        {termsText}
+                      </p>
+                    </div>
+                  )}
+
+                  {isCancelled && invoice?.cancellation_reason && (
+                    <div className="rounded-[8px] bg-[#FEF2F2] border border-[#FECACA] p-2.5 text-[#991B1B]">
+                      <p className="text-[10px] font-bold uppercase tracking-wider">Cancellation Reason</p>
+                      <p className="text-[11px] mt-0.5">{invoice.cancellation_reason}</p>
+                    </div>
+                  )}
                 </div>
 
-                {/* Authorised Signatory */}
-                <div className="pt-2 text-right">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: mutedColor }}>
-                    For {biz.legal_name || biz.name}
-                  </p>
-                  <div className="h-14 flex items-end justify-end my-1.5">
-                    {th.signature_url ? (
-                      <img
+                {/* Right: Totals Box + Signatory */}
+                <div className="col-span-5 space-y-4">
+                  <div
+                    className="rounded-[10px] p-4 border border-[#E5E7EB] space-y-2 text-[12px]"
+                    style={{ backgroundColor: surfaceColor }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span style={{ color: mutedColor }}>Items Gross</span>
+                      <span className="tabular-nums font-medium">{formatINR(grossAmount)}</span>
+                    </div>
+                    {itemDiscountTotal > 0 && (
+                      <div className="flex items-center justify-between text-[#16A34A]">
+                        <span>Item Discounts</span>
+                        <span className="tabular-nums font-medium">-{formatINR(itemDiscountTotal)}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between pt-1.5 border-t border-[#E5E7EB]">
+                      <span style={{ color: mutedColor }}>Subtotal</span>
+                      <span className="tabular-nums font-semibold">{formatINR(subtotal)}</span>
+                    </div>
+                    {overallDiscountAmount > 0 && (
+                      <div className="flex items-center justify-between text-[#16A34A]">
+                        <span>
+                          Overall Discount
+                          {invoice?.overall_discount_type === 'percent'
+                            ? ` (${Number(invoice.overall_discount_value)}%)`
+                            : ''}
+                        </span>
+                        <span className="tabular-nums font-medium">
+                          -{formatINR(overallDiscountAmount)}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between">
+                      <span style={{ color: mutedColor }}>GST / Tax</span>
+                      <span className="tabular-nums text-[11px]" style={{ color: mutedColor }}>
+                        ₹0.00 (Not Applicable)
+                      </span>
+                    </div>
+                    <div
+                      className="flex items-center justify-between pt-2 border-t-2 text-[15px] font-heading font-bold"
+                      style={{ borderColor: primaryColor, color: primaryColor }}
+                    >
+                      <span>Total Amount</span>
+                      <span className="tabular-nums">{formatINR(totalAmount)}</span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1 text-[11px]">
+                      <span style={{ color: mutedColor }}>Amount Received</span>
+                      <span className="tabular-nums font-semibold text-[#16A34A]">
+                        {formatINR(amountReceived)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[12px] font-bold">
+                      <span style={{ color: accentColor }}>Balance Due</span>
+                      <span className="tabular-nums" style={{ color: accentColor }}>
+                        {formatINR(outstandingAmount)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Authorised Signatory */}
+                  <div
+                    className={`pt-1 ${
+                      signaturePosition === 'left'
+                        ? 'text-left'
+                        : signaturePosition === 'center'
+                        ? 'text-center'
+                        : 'text-right'
+                    }`}
+                  >
+                    <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: mutedColor }}>
+                      For {biz.legal_name || biz.name}
+                    </p>
+                    <div
+                      className={`h-14 flex items-end my-1.5 ${
+                        signaturePosition === 'left'
+                          ? 'justify-start'
+                          : signaturePosition === 'center'
+                          ? 'justify-center'
+                          : 'justify-end'
+                      }`}
+                    >
+                      <SafeImage
                         src={th.signature_url}
                         alt="Authorised Signature"
                         className="max-h-14 w-auto object-contain"
+                        fallback={<div className="w-36 border-b border-dashed border-[#CBD5E1]" />}
                       />
-                    ) : (
-                      <div className="w-36 border-b border-dashed border-[#CBD5E1]" />
-                    )}
+                    </div>
+                    <p className="text-[11px] font-bold" style={{ color: primaryColor }}>
+                      {th.signature_label || 'Authorised Signatory'}
+                    </p>
                   </div>
-                  <p className="text-[11px] font-bold" style={{ color: primaryColor }}>
-                    {th.signature_label || 'Authorised Signatory'}
-                  </p>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* ─── FOOTER BAR ─────────────────────────────────────────── */}
-          <div
-            className="relative px-10 py-3.5 border-t border-[#E5E7EB] flex items-center justify-between gap-4 text-[11px]"
-            style={{ backgroundColor: surfaceColor, color: mutedColor, zIndex: 5 }}
-          >
-            <p className="font-medium">{footerText}</p>
-            <p className="text-[10px] shrink-0">
-              {biz.gst_enabled && biz.gstin
-                ? `GSTIN ${biz.gstin}`
-                : 'Non-GST Commercial Document'}
-            </p>
+              {/* ─── FOOTER BAR ───────────────────────────────────────── */}
+              <div
+                className="invoice-footer-bar relative px-10 py-3 border-t border-[#E5E7EB] flex items-center justify-between gap-4 text-[11px]"
+                style={{ backgroundColor: surfaceColor, color: mutedColor, zIndex: 5 }}
+              >
+                <p className="font-medium">{footerText}</p>
+                <p className="text-[10px] shrink-0">
+                  {biz.gst_enabled && biz.gstin
+                    ? `GSTIN ${biz.gstin}`
+                    : 'Non-GST Commercial Document'}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

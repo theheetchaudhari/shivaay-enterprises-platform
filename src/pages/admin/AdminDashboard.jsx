@@ -169,15 +169,17 @@ const AdminDashboard = () => {
   const fetchStats = useCallback(async () => {
     try {
       setLoadingStats(true);
-      // Total Products
+      // Total Products (excluding archived)
       const { count: totalProducts, error: err1 } = await supabase
         .from('products')
-        .select('*', { count: 'exact', head: true });
-      
-      // Active Products
+        .select('*', { count: 'exact', head: true })
+        .is('archived_at', null);
+
+      // Active Products (excluding archived)
       const { count: activeProducts, error: err2 } = await supabase
         .from('products')
         .select('*', { count: 'exact', head: true })
+        .is('archived_at', null)
         .eq('is_active', true);
         
       // Total Customers
