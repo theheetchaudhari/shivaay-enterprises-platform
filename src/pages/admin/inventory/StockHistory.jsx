@@ -6,6 +6,8 @@ import {
   Search,
   RefreshCw,
   ArrowUpRight,
+  ArrowDownRight,
+  RotateCcw,
   SlidersHorizontal,
   UserCheck,
   ChevronLeft,
@@ -38,6 +40,22 @@ function MovementTypeBadge({ type }) {
       <span className="inline-flex items-center gap-1 text-[12px] font-semibold px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#16A34A] border border-[#BBF7D0] whitespace-nowrap">
         <ArrowUpRight size={13} />
         Stock In
+      </span>
+    );
+  }
+  if (type === 'invoice_sale') {
+    return (
+      <span className="inline-flex items-center gap-1 text-[12px] font-semibold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] whitespace-nowrap">
+        <ArrowDownRight size={13} />
+        Invoice Sale
+      </span>
+    );
+  }
+  if (type === 'invoice_cancellation') {
+    return (
+      <span className="inline-flex items-center gap-1 text-[12px] font-semibold px-2.5 py-1 rounded-full bg-[#F0FDF4] text-[#15803D] border border-[#86EFAC] whitespace-nowrap">
+        <RotateCcw size={12} />
+        Invoice Cancel
       </span>
     );
   }
@@ -248,6 +266,8 @@ const StockHistory = ({ refreshTrigger = 0 }) => {
                 { value: '', label: 'All Types' },
                 { value: 'stock_in', label: 'Stock In' },
                 { value: 'adjustment', label: 'Adjustment' },
+                { value: 'invoice_sale', label: 'Invoice Sale' },
+                { value: 'invoice_cancellation', label: 'Invoice Cancel' },
               ]}
             />
           </div>

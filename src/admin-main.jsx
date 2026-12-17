@@ -8,6 +8,10 @@ import AdminProducts from './pages/admin/AdminProducts'
 import AdminCustomers from './pages/admin/AdminCustomers'
 import AdminCustomerDetail from './pages/admin/AdminCustomerDetail'
 import InventoryDashboard from './pages/admin/inventory/InventoryDashboard'
+import InvoiceDashboard from './pages/admin/invoices/InvoiceDashboard'
+import InvoiceEditor from './pages/admin/invoices/InvoiceEditor'
+import InvoiceDetail from './pages/admin/invoices/InvoiceDetail'
+import InvoiceDesignStudio from './pages/admin/invoices/InvoiceDesignStudio'
 import AdminProtectedRoute from './components/auth/AdminProtectedRoute'
 
 createRoot(document.getElementById('root')).render(
@@ -40,6 +44,46 @@ createRoot(document.getElementById('root')).render(
           element={
             <AdminProtectedRoute>
               <InventoryDashboard />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/invoices"
+          element={
+            <AdminProtectedRoute>
+              <InvoiceDashboard />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/invoices/new"
+          element={
+            <AdminProtectedRoute>
+              <InvoiceEditor />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/invoices/studio"
+          element={
+            <AdminProtectedRoute>
+              <InvoiceDesignStudio />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/invoices/:id/edit"
+          element={
+            <AdminProtectedRoute>
+              <InvoiceEditor />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/invoices/:id"
+          element={
+            <AdminProtectedRoute>
+              <InvoiceDetail />
             </AdminProtectedRoute>
           }
         />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Menu, Bell } from 'lucide-react';
 import AdminSidebar from '../components/admin/AdminSidebar';
 
@@ -23,7 +23,7 @@ const AdminLayout = ({ children, pageTitle = 'Dashboard' }) => {
         {/* Top header bar */}
         <header
           id="admin-topbar"
-          className="sticky top-0 z-30 flex items-center justify-between h-[64px] px-4 sm:px-6 bg-white border-b border-[#E5E7EB] shadow-sm"
+          className="no-print sticky top-0 z-30 flex items-center justify-between h-[64px] px-4 sm:px-6 bg-white border-b border-[#E5E7EB] shadow-sm"
         >
           {/* Left: hamburger (mobile) + page title */}
           <div className="flex items-center gap-3">
@@ -68,8 +68,8 @@ const AdminLayout = ({ children, pageTitle = 'Dashboard' }) => {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
-          <div className="max-w-[1200px] mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto print:p-0 print:overflow-visible">
+          <div className="max-w-[1200px] mx-auto print:max-w-none">
             {children}
           </div>
         </main>

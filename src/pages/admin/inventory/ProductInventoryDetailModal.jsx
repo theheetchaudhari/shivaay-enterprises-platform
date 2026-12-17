@@ -10,6 +10,8 @@ import {
   Loader2,
   AlertTriangle,
   ArrowUpRight,
+  ArrowDownRight,
+  RotateCcw,
   Info,
 } from 'lucide-react';
 import { fetchProductMovements, formatINR } from './inventoryService';
@@ -286,15 +288,29 @@ const ProductInventoryDetailModal = ({
                             className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                               m.movement_type === 'stock_in'
                                 ? 'bg-[#DCFCE7] text-[#16A34A]'
+                                : m.movement_type === 'invoice_sale'
+                                ? 'bg-[#EFF6FF] text-[#1D4ED8]'
+                                : m.movement_type === 'invoice_cancellation'
+                                ? 'bg-[#F0FDF4] text-[#15803D]'
                                 : 'bg-[#FFFBEB] text-[#D97706]'
                             }`}
                           >
                             {m.movement_type === 'stock_in' ? (
                               <ArrowUpRight size={11} />
+                            ) : m.movement_type === 'invoice_sale' ? (
+                              <ArrowDownRight size={11} />
+                            ) : m.movement_type === 'invoice_cancellation' ? (
+                              <RotateCcw size={10} />
                             ) : (
                               <SlidersHorizontal size={10} />
                             )}
-                            {m.movement_type === 'stock_in' ? 'Stock In' : 'Adjustment'}
+                            {m.movement_type === 'stock_in'
+                              ? 'Stock In'
+                              : m.movement_type === 'invoice_sale'
+                              ? 'Invoice Sale'
+                              : m.movement_type === 'invoice_cancellation'
+                              ? 'Invoice Cancel'
+                              : 'Adjustment'}
                           </span>
                           <span className="text-[11px] text-[#64748B]">
                             {formatDateTime(m.created_at)}

@@ -1,10 +1,10 @@
-import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
   Package,
   Boxes,
+  FileText,
   Users,
   LogOut,
   X,
@@ -30,6 +30,12 @@ const navItems = [
     to: '/admin/inventory',
     icon: Boxes,
     id: 'sidebar-nav-inventory',
+  },
+  {
+    label: 'Invoices',
+    to: '/admin/invoices',
+    icon: FileText,
+    id: 'sidebar-nav-invoices',
   },
   {
     label: 'Customers',
@@ -188,7 +194,7 @@ const AdminSidebar = ({ mobileOpen, onMobileClose }) => {
       {/* Desktop sidebar — always visible on lg+ */}
       <aside
         id="admin-sidebar-desktop"
-        className="hidden lg:flex flex-col w-[240px] shrink-0 bg-[#0F172A] h-screen sticky top-0"
+        className="no-print hidden lg:flex flex-col w-[240px] shrink-0 bg-[#0F172A] h-screen sticky top-0"
         aria-label="Admin navigation"
       >
         <SidebarContent onLogout={handleLogout} />
