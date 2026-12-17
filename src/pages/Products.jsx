@@ -339,7 +339,8 @@ const Products = () => {
     try {
       const { data, error: fetchErr } = await publicSupabase
         .from('products')
-        .select('*')
+        .select('id, name, description, price, image_url, is_active, created_at')
+        .is('archived_at', null)
         .or('is_active.eq.true,is_active.is.null')
         .order('created_at', { ascending: false, nullsFirst: false });
 

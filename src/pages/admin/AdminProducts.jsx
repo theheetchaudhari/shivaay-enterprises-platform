@@ -13,6 +13,7 @@ import {
   ToggleLeft,
   ImageOff,
   Trash2,
+  Archive,
   AlertTriangle,
   UploadCloud,
   Pencil,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import AdminLayout from '../../layouts/AdminLayout';
 import { supabase } from '../../lib/supabase';
+import CustomSelect from './inventory/CustomSelect';
 
 // ─── Animation variants ───────────────────────────────────────────────────────
 const fadeUp = {
@@ -92,11 +94,30 @@ const extractImagePath = (url) => {
   return null;
 };
 
+// ─── Stock unit options ───────────────────────────────────────────────────────
+const STOCK_UNIT_OPTIONS = [
+  { label: 'Pieces (pcs)', value: 'pcs' },
+  { label: 'Box', value: 'Box' },
+  { label: 'Bottle', value: 'Bottle' },
+  { label: 'Carton', value: 'Carton' },
+  { label: 'Packet', value: 'Packet' },
+  { label: 'Dozen', value: 'Dozen' },
+  { label: 'Kilogram (kg)', value: 'kg' },
+  { label: 'Gram (g)', value: 'g' },
+  { label: 'Litre (L)', value: 'L' },
+  { label: 'Metre (m)', value: 'm' },
+];
+
+const CUSTOM_UNIT_VALUE = '__custom__';
+
 // ─── Blank form state ─────────────────────────────────────────────────────────
 const EMPTY_FORM = {
   name: '',
   description: '',
   price: '',
+  purchase_price: '',
+  stock_unit: 'pcs',
+  custom_stock_unit: '',
   image_url: '',
   is_active: true,
 };
@@ -189,6 +210,16 @@ function ProductCard({ product, index, onEdit, onDelete }) {
 
       {/* Product info */}
       <div className="p-3 sm:p-5 flex flex-col gap-1.5 sm:gap-2 flex-1">
+        <div className="flex items-center justify-between gap-1.5 flex-wrap">
+          {product.sku && (
+            <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-[#475569] bg-[#F1F5F9] px-1.5 sm:px-2 py-0.5 rounded-[6px]">
+              {product.sku}
+            </span>
+          )}
+          <span className="text-[10px] sm:text-[11px] font-medium text-[#64748B]">
+            Unit: {product.stock_unit || 'pcs'}
+          </span>
+        </div>
         <h3 className="text-[13px] sm:text-[15px] font-bold text-[#0F172A] leading-snug line-clamp-2">
           {product.name}
         </h3>
@@ -197,10 +228,23 @@ function ProductCard({ product, index, onEdit, onDelete }) {
             {product.description}
           </p>
         )}
-        <div className="mt-auto pt-2.5 sm:pt-3 border-t border-[#F1F5F9] flex flex-col min-[480px]:flex-row min-[480px]:items-center justify-between gap-2">
-          <span className="text-[14px] sm:text-[17px] font-bold text-[#0F172A] shrink-0">
-            {'\u20B9'}{Number(product.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </span>
+        <div className="mt-auto pt-2.5 sm:pt-3 border-t border-[#F1F5F9] flex flex-col min-[480px]:flex-row min-[480px]:items-end justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-medium text-[#6B7280]">
+              Sell / {product.stock_unit || 'pcs'}
+            </p>
+            <span className="text-[14px] sm:text-[17px] font-bold text-[#0F172A] shrink-0">
+              {product.price !== null && product.price !== undefined
+                ? `\u20B9${Number(product.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
+                : 'Not set'}
+            </span>
+            <p className="text-[10px] sm:text-[11px] text-[#64748B] mt-0.5">
+              Buy:{' '}
+              {product.purchase_price !== null && product.purchase_price !== undefined
+                ? `\u20B9${Number(product.purchase_price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
+                : 'Not set'}
+            </p>
+          </div>
           <div className="flex items-center gap-1.5 self-end min-[480px]:self-auto">
             {/* Edit button */}
             <button
@@ -213,16 +257,16 @@ function ProductCard({ product, index, onEdit, onDelete }) {
               <Pencil size={12} className="sm:w-[13px] sm:h-[13px]" />
               Edit
             </button>
-            {/* Delete button */}
+            {/* Archive button */}
             <button
-              id={`delete-product-btn-${product.id}`}
+              id={`archive-product-btn-${product.id}`}
               onClick={() => onDelete(product)}
               className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-[8px] sm:rounded-[10px] text-[11px] sm:text-[12px] font-semibold text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#DC2626] border border-transparent hover:border-[#FECACA] transition-all duration-200"
-              title="Delete product"
-              aria-label={`Delete ${product.name}`}
+              title="Archive product"
+              aria-label={`Archive ${product.name}`}
             >
-              <Trash2 size={12} className="sm:w-[13px] sm:h-[13px]" />
-              Delete
+              <Archive size={12} className="sm:w-[13px] sm:h-[13px]" />
+              Archive
             </button>
           </div>
         </div>
@@ -318,7 +362,8 @@ const AdminProducts = () => {
     try {
       const { data, error } = await supabase
         .from('products')
-        .select('id, name, description, price, image_url, is_active, created_at')
+        .select('id, name, description, price, purchase_price, sku, stock_unit, image_url, is_active, archived_at, created_at')
+        .is('archived_at', null)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -331,9 +376,32 @@ const AdminProducts = () => {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchProducts();
-  }, [fetchProducts]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('products')
+          .select('id, name, description, price, purchase_price, sku, stock_unit, image_url, is_active, archived_at, created_at')
+          .is('archived_at', null)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        if (!cancelled) {
+          setProducts(data ?? []);
+          setFetchError(null);
+          setFetchLoading(false);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setFetchError(err.message || 'Failed to load products.');
+          setFetchLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // ── Form handlers ─────────────────────────────────────────────────────────
   const handleFormChange = (e) => {
@@ -394,10 +462,18 @@ const AdminProducts = () => {
 
   const handleEditProduct = (product) => {
     setEditingProduct(product);
+    const savedUnit = (product.stock_unit || 'pcs').trim();
+    const isPresetUnit = STOCK_UNIT_OPTIONS.some((opt) => opt.value === savedUnit);
     setForm({
       name: product.name || '',
       description: product.description || '',
       price: product.price !== undefined && product.price !== null ? String(product.price) : '',
+      purchase_price:
+        product.purchase_price !== undefined && product.purchase_price !== null
+          ? String(product.purchase_price)
+          : '',
+      stock_unit: isPresetUnit ? savedUnit : CUSTOM_UNIT_VALUE,
+      custom_stock_unit: isPresetUnit ? '' : savedUnit,
       image_url: product.image_url || '',
       is_active: product.is_active ?? true,
     });
@@ -431,13 +507,32 @@ const AdminProducts = () => {
     setUploadStatus('');
 
     const priceNum = parseFloat(form.price);
+    const rawPurchasePrice = form.purchase_price.trim();
+    const purchasePriceNum = rawPurchasePrice === '' ? null : parseFloat(rawPurchasePrice);
+
     if (!form.name.trim()) {
       setSubmitError('Product name is required.');
       setSubmitLoading(false);
       return;
     }
     if (isNaN(priceNum) || priceNum < 0) {
-      setSubmitError('Please enter a valid price (0 or more).');
+      setSubmitError('Please enter a valid selling price (0 or more).');
+      setSubmitLoading(false);
+      return;
+    }
+    if (purchasePriceNum !== null && (isNaN(purchasePriceNum) || purchasePriceNum < 0)) {
+      setSubmitError('Please enter a valid purchase price (0 or more), or leave blank.');
+      setSubmitLoading(false);
+      return;
+    }
+
+    const resolvedStockUnit =
+      form.stock_unit === CUSTOM_UNIT_VALUE
+        ? form.custom_stock_unit.trim()
+        : form.stock_unit;
+
+    if (!resolvedStockUnit) {
+      setSubmitError('Please enter a custom stock unit.');
       setSubmitLoading(false);
       return;
     }
@@ -485,6 +580,8 @@ const AdminProducts = () => {
             name: form.name.trim(),
             description: form.description.trim() || null,
             price: priceNum,
+            purchase_price: purchasePriceNum,
+            stock_unit: resolvedStockUnit,
             image_url: finalImageUrl,
             is_active: form.is_active,
             updated_at: new Date().toISOString(),
@@ -511,6 +608,8 @@ const AdminProducts = () => {
             name: form.name.trim(),
             description: form.description.trim() || null,
             price: priceNum,
+            purchase_price: purchasePriceNum,
+            stock_unit: resolvedStockUnit,
             image_url: finalImageUrl,
             is_active: form.is_active,
             created_at: nowIso,
@@ -550,38 +649,24 @@ const AdminProducts = () => {
     setDeleteError(null);
   };
 
-  // DELETE: src/pages/admin/AdminProducts.jsx — handleDeleteConfirm()
+  // ARCHIVE: src/pages/admin/AdminProducts.jsx — handleDeleteConfirm()
+  // Uses archive_product RPC instead of hard-deleting; preserves stored images and history.
   const handleDeleteConfirm = async () => {
     if (!confirmDelete) return;
     setDeleteLoading(true);
     setDeleteError(null);
     try {
-      const { error } = await supabase
-        .from('products')
-        .delete()
-        .eq('id', confirmDelete.id);
+      const { error } = await supabase.rpc('archive_product', {
+        p_product_id: confirmDelete.id,
+      });
 
       if (error) throw error;
-
-      if (confirmDelete.image_url) {
-        const imagePath = extractImagePath(confirmDelete.image_url);
-        if (imagePath) {
-          try {
-            const { error: removeError } = await supabase.storage
-              .from('product-images')
-              .remove([imagePath]);
-            if (removeError) console.error('Failed to delete product image from storage:', removeError);
-          } catch (e) {
-            console.error('Failed to delete product image from storage:', e);
-          }
-        }
-      }
 
       // Close modal and refresh list
       setConfirmDelete(null);
       await fetchProducts();
     } catch (err) {
-      setDeleteError(err.message || 'Failed to delete product. Please try again.');
+      setDeleteError(err.message || 'Failed to archive product. Please try again.');
     } finally {
       setDeleteLoading(false);
     }
@@ -724,8 +809,31 @@ const AdminProducts = () => {
                   </FieldWrapper>
                 </div>
 
-                {/* Price */}
-                <FieldWrapper label="Price (INR)" htmlFor="product-price" required>
+                {/* Purchase Price */}
+                <FieldWrapper
+                  label={`Purchase Price (INR / ${form.stock_unit === CUSTOM_UNIT_VALUE ? (form.custom_stock_unit.trim() || 'unit') : form.stock_unit})`}
+                  htmlFor="product-purchase-price"
+                >
+                  <TextInput
+                    id="product-purchase-price"
+                    name="purchase_price"
+                    type="number"
+                    icon={DollarSign}
+                    placeholder="Optional (e.g. 120.00)"
+                    min="0"
+                    step="0.01"
+                    value={form.purchase_price}
+                    onChange={handleFormChange}
+                    disabled={submitLoading}
+                  />
+                </FieldWrapper>
+
+                {/* Selling Price */}
+                <FieldWrapper
+                  label={`Selling Price (INR / ${form.stock_unit === CUSTOM_UNIT_VALUE ? (form.custom_stock_unit.trim() || 'unit') : form.stock_unit})`}
+                  htmlFor="product-price"
+                  required
+                >
                   <TextInput
                     id="product-price"
                     name="price"
@@ -739,6 +847,41 @@ const AdminProducts = () => {
                     disabled={submitLoading}
                   />
                 </FieldWrapper>
+
+                {/* Stock Unit */}
+                <div className="sm:col-span-2">
+                  <FieldWrapper label="Stock Unit" htmlFor="product-stock-unit" required>
+                    <CustomSelect
+                      id="product-stock-unit"
+                      value={form.stock_unit}
+                      onChange={(val) =>
+                        setForm((prev) => ({ ...prev, stock_unit: val }))
+                      }
+                      disabled={submitLoading}
+                      ariaLabel="Select stock unit"
+                      options={[
+                        ...STOCK_UNIT_OPTIONS,
+                        { value: CUSTOM_UNIT_VALUE, label: 'Custom' },
+                      ]}
+                    />
+                  </FieldWrapper>
+                </div>
+
+                {/* Custom Stock Unit Input */}
+                {form.stock_unit === CUSTOM_UNIT_VALUE && (
+                  <div className="sm:col-span-2">
+                    <FieldWrapper label="Custom Stock Unit" htmlFor="product-custom-stock-unit" required>
+                      <TextInput
+                        id="product-custom-stock-unit"
+                        name="custom_stock_unit"
+                        placeholder="e.g. Crate, Tray, Tin"
+                        value={form.custom_stock_unit}
+                        onChange={handleFormChange}
+                        disabled={submitLoading}
+                      />
+                    </FieldWrapper>
+                  </div>
+                )}
 
                 {/* Product Image Upload */}
                 <div className="sm:col-span-2">
@@ -984,14 +1127,14 @@ const AdminProducts = () => {
                         id="delete-modal-title"
                         className="text-[16px] font-bold text-[#0F172A] leading-snug mb-1"
                       >
-                        Delete Product?
+                        Archive Product?
                       </h3>
                       <p className="text-[13px] text-[#6B7280] leading-relaxed">
-                        You are about to permanently delete{' '}
+                        You are about to archive{' '}
                         <span className="font-semibold text-[#0F172A]">
                           &ldquo;{confirmDelete.name}&rdquo;
                         </span>
-                        . This action cannot be undone.
+                        . It will be hidden from the public catalogue while preserving inventory and movement history.
                       </p>
                     </div>
                   </div>
@@ -1047,12 +1190,12 @@ const AdminProducts = () => {
                     {deleteLoading ? (
                       <>
                         <Loader2 size={15} className="animate-spin" />
-                        Deleting&hellip;
+                        Archiving&hellip;
                       </>
                     ) : (
                       <>
-                        <Trash2 size={15} />
-                        Delete Product
+                        <Archive size={15} />
+                        Archive Product
                       </>
                     )}
                   </button>

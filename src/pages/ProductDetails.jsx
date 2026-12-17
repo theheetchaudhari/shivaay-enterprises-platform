@@ -246,8 +246,9 @@ const ProductDetails = () => {
     try {
       const { data, error: fetchErr } = await publicSupabase
         .from('products')
-        .select('id, name, description, price, image_url, is_active')
+        .select('id, name, description, price, image_url, is_active, archived_at')
         .eq('id', id)
+        .is('archived_at', null)
         .single();
 
       if (fetchErr) {
@@ -272,7 +273,7 @@ const ProductDetails = () => {
 
   if (loading) return <ProductDetailsSkeleton />;
   if (error) return <ErrorState message={error} onRetry={fetchProductDetails} />;
-  if (!product || product.is_active === false) return <NotFoundState />;
+  if (!product || product.is_active === false || product.archived_at != null) return <NotFoundState />;
 
   const hasImage = product.image_url && !imgError;
   const formattedPrice = product.price != null

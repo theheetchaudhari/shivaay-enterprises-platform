@@ -5,6 +5,7 @@ import {
   Package,
   TrendingUp,
   Users,
+  FileText,
   ArrowUpRight,
   Loader2,
   MapPin,
@@ -34,11 +35,12 @@ const quickActions = [
     path: '/admin/products',
   },
   {
-    id: 'qa-analytics',
-    title: 'View Analytics',
-    description: 'Track performance, traffic, and sales metrics.',
-    icon: TrendingUp,
-    tag: 'Coming Soon',
+    id: 'qa-invoices',
+    title: 'Invoices & Billing',
+    description: 'Create commercial invoices, record payments, and print A4 PDFs.',
+    icon: FileText,
+    tag: 'Active',
+    path: '/admin/invoices',
   },
   {
     id: 'qa-customers',
@@ -167,15 +169,17 @@ const AdminDashboard = () => {
   const fetchStats = useCallback(async () => {
     try {
       setLoadingStats(true);
-      // Total Products
+      // Total Products (excluding archived)
       const { count: totalProducts, error: err1 } = await supabase
         .from('products')
-        .select('*', { count: 'exact', head: true });
-      
-      // Active Products
+        .select('*', { count: 'exact', head: true })
+        .is('archived_at', null);
+
+      // Active Products (excluding archived)
       const { count: activeProducts, error: err2 } = await supabase
         .from('products')
         .select('*', { count: 'exact', head: true })
+        .is('archived_at', null)
         .eq('is_active', true);
         
       // Total Customers
